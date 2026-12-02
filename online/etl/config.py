@@ -71,6 +71,7 @@ DEFAULT_CHATBOT_USERNAMES = [
     "chatgpt-codex-connector[bot]",
     "claude[bot]",
     "coderabbitai[bot]",
+    "coldtea-pr-lens[bot]",
     "Copilot",
     "cursor[bot]",
     "entelligence-ai-pr-reviews[bot]",

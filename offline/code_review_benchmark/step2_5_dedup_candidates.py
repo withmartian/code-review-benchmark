@@ -175,7 +175,6 @@ class DedupLLM:
                             },
                             {"role": "user", "content": prompt},
                         ],
-                        temperature=0.0,
                     ),
                     timeout=LLM_CALL_TIMEOUT,
                 )

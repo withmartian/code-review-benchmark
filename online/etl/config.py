@@ -94,7 +94,7 @@ DEFAULT_CHATBOT_USERNAMES = [
     "macroscopeapp[bot]",
     "qodo-free-for-open-source-projects[bot]",
     "tenki-reviewer[bot]",
-    "unblocked[bot]",
+    "revix-ai-review[bot]",
 ]
 
 

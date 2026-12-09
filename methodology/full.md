@@ -123,6 +123,8 @@ Each day, we discover merged PRs where tracked bots left reviews, using the GitH
 
 For each PR, we fetch the full context — commits, reviews, threaded discussions, and per-commit diffs — and assemble a unified chronological timeline. An LLM then performs a three-step analysis: extract what the bot suggested, extract what the developer actually changed after the review, and judge which suggestions correspond to real fixes.
 
+Not every post-review fix is a fair test of the bot. If the code a fix changes was written in commits the bot had not reviewed by the time of the fix — for example, a push it skipped because of a rate limit — the bot never had a chance to flag it. We leave such fixes out of recall, and leave out of precision any suggestion that matched only those fixes. Missed fixes in files the repository has configured the bot to ignore are left out of recall as well. PRs where the bot never completed a review, and only posted a rate-limit, pause or skip notice, are not scored at all.
+
 We compute the following metrics for each tool:
 
 *Performance metrics:*

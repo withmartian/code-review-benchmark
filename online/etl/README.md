@@ -177,14 +177,72 @@ uv run python main.py import --output-dir output
 uv run python main.py dashboard
 ```
 
+### Backfill commands
+
+Utility commands for backfilling computed columns on existing data:
+
+```bash
+# Backfill diff_lines from stored PR data
+uv run python main.py backfill
+
+# Backfill pr_author from BQ events and commits
+uv run python main.py backfill-pr-author --use-api
+
+# Backfill pr_merged and repo_id from pr_api_raw
+uv run python main.py backfill-metadata
+
+# Fetch pr_api_raw from GitHub API for PRs missing it
+uv run python main.py backfill-api-raw --limit 1000
+
+# Compute engagement_signals for assembled PRs missing them
+uv run python main.py backfill-engagement
+
+# Recompute after actor-alias fixes (Copilot reviews as copilot-pull-request-reviewer)
+uv run python main.py backfill-engagement --chatbot Copilot --force --since 60d
+```
+
 ## PR Status Flow
 
 ```
 pending → enriching → enriched → assembled → analyzed → labeled
-                ↘ skipped (too large)
+                ↘ skipped (too large)          ↘ skipped (no completed review by the bot)
                 ↘ error
 ```
 
 ## Resumability
 
 Enrichment is resumable per-PR. Each PR tracks its `enrichment_step` — if interrupted, re-run the same command and it picks up where it left off.
+
+## Review coverage
+
+A fix only counts against a bot if the bot had a chance to review the code it changed (see [the methodology](../../methodology/full.md#online-benchmark)). The analysis works this out from the bot's reviews, comments and the commit diffs, with no LLM call:
+
+- A fix of code written in commits the bot had not reviewed before the fix is left out of recall. A suggestion that matched only such fixes is left out of precision.
+- A missed fix in a file the bot lists as excluded by the repository's path filters is left out of recall.
+- A PR where the bot only posted a notice (rate limit, pause, skip) and never reviewed is marked `skipped`, with a reason in `error_message` that starts with `No completed review`.
+
+To support this, the `threads` enrichment step also stores the PR's conversation comments and the edit history of the scored bot's comments, read in the same GraphQL request.
+
+### Stored data
+
+| Where | Field | Meaning |
+|---|---|---|
+| `prs` | `issue_comments` | The PR's conversation comments. `NULL` means never read. |
+| `prs` | `issue_comment_edits` | Earlier revisions of the scored bot's edited comments. `NULL` means never read. |
+| `llm_analyses.human_actions` | `excluded_from_recall` | Why a fix was left out of recall. |
+| `llm_analyses.human_actions` | `unreviewed_commits` | The commits that wrote the fixed lines. |
+| `llm_analyses.bot_suggestions` | `excluded_from_precision` | Why a suggestion was left out of precision. |
+
+`precision`, `recall` and the comment counts are computed after these exclusions.
+
+### Rows enriched before this change
+
+Rows enriched earlier have no stored comments, so nothing is left out on them, and existing analyses are not re-scored. To apply the rule to an older window, reset those rows, which deletes their existing analyses:
+
+```sql
+UPDATE prs SET status = 'pending', enrichment_step = 'bq_events', assembled = NULL, assembled_at = NULL
+WHERE chatbot_id = <id> AND bot_reviewed_at >= '<start>';
+DELETE FROM llm_analyses WHERE pr_id IN (SELECT id FROM prs WHERE chatbot_id = <id> AND bot_reviewed_at >= '<start>');
+```
+
+Then run `main.py enrich` (which also assembles) and `main.py analyze`. This repeats the GitHub requests and the three LLM calls for each PR.

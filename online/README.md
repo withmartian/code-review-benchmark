@@ -21,11 +21,13 @@ GitHub Search API
 
 ### 1. Discover
 
-The GitHub Search API (`reviewed-by:<bot> is:merged`) finds merged PRs where tracked code review bots left reviews. For high-volume bots that exceed the 1,000-result API cap, adaptive time bisection splits the query window until each chunk fits. PRs are randomly sampled and capped per-repo to prevent any single project from dominating. Up to 500 PRs per bot per day. A BigQuery / [GitHub Archive](https://www.gharchive.org/) fallback is available via `--source bq`.
+The GitHub Search API (`reviewed-by:<bot> is:merged`) finds merged PRs where tracked code review bots left reviews. When a bot has more results in a day than we need, the day is split into equal time buckets and a fixed number of result pages is drawn across them, so the sample covers the whole day at a bounded API cost. PRs are randomly sampled and capped per-repo to prevent any single project from dominating. Up to 500 PRs per bot per day. A BigQuery / [GitHub Archive](https://www.gharchive.org/) fallback is available via `--source bq`.
 
 ### 2. Enrich
 
 The GitHub API fetches the full PR context in a resumable 6-step process: commits, reviews, review threads (via GraphQL), and per-commit file diffs. PRs exceeding size limits (>50 commits or >2000 changed lines) are automatically skipped. Multi-token rotation handles rate limits.
+
+Enrichment also stores the PR's conversation comments and the edit history of the bot's own comments. The analysis uses them to work out which commits the bot reviewed (see [`etl/README.md`](etl/README.md#review-coverage)).
 
 ### 3. Assemble
 
@@ -43,6 +45,8 @@ This is the core of the benchmark — a three-step LLM analysis:
 - **Precision** = matched suggestions / total suggestions ("what % of the bot's advice was actually useful?")
 - **Recall** = matched actions / total actions ("what % of real issues did the bot catch?")
 - **F-beta** = adjustable harmonic mean (F1 when beta=1)
+
+Fixes of code the bot had no chance to review before the fix (after a rate limit, for example) are left out of recall, and PRs where the bot only posted a notice and never reviewed are not scored. See [the methodology](../methodology/full.md#online-benchmark).
 
 ### 5. Label (optional)
 

@@ -129,7 +129,6 @@ class LLMJudge:
                         },
                         {"role": "user", "content": prompt},
                     ],
-                    "temperature": 0.0,
                 }
                 if self.structured_output:
                     kwargs["response_format"] = {

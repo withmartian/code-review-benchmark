@@ -15,12 +15,27 @@ def test_get_all_comment_text():
         {"body": "General one"},
         {"body": "General two", "path": None},
     ]
-    # All comments combined with delimiter
+    # All comments combined with delimiter and location/type headers
     result = step2.get_all_comment_text(comments)
-    assert "Inline comment" in result
-    assert "General one" in result
-    assert "General two" in result
+    assert "[INLINE code.py:1]\nInline comment" in result
+    assert "[SUMMARY]\nGeneral one" in result
+    assert "[SUMMARY]\nGeneral two" in result
     assert "---" in result  # delimiter present
+
+
+def test_get_all_comment_text_strips_html_comments_and_handles_missing_line():
+    comments = [
+        {"body": "<!-- hidden metadata -->\nReal finding", "path": "src/app.py", "line": None},
+        {"body": "<!-- only hidden comment -->", "path": None},
+        {"body": "Summary <!-- inline meta --> text", "path": None},
+    ]
+    result = step2.get_all_comment_text(comments)
+    assert "[INLINE src/app.py]\nReal finding" in result
+    assert "hidden metadata" not in result
+    assert "only hidden comment" not in result
+    assert "[SUMMARY]\nSummary  text" in result
+    # Only two non-empty blocks remain
+    assert result.count("---") == 1
 
 
 def test_process_batch_handles_batches():

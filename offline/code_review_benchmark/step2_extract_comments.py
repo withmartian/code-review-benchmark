@@ -40,8 +40,8 @@ Instructions:
 - Deduplicate issues repeated across `[INLINE ...]` comments and `[SUMMARY]`
   overview tables or agent-prompt blocks (extract each underlying issue once)
 - Ignore meta-commentary like "I found 2 issues", progress/status banners
-  (e.g. "running a review now"), walkthroughs without a concrete defect, and
-  "prompt for AI agents" scaffolding
+  (e.g. "running a review now"), high-level PR risk/impact summaries or
+  walkthroughs without a concrete defect, and "prompt for AI agents" scaffolding
 - Ignore sign-offs, greetings, or formatting instructions
 - If the comments contain no actionable code review issues, return an empty list
 

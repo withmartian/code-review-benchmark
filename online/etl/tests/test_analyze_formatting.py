@@ -170,6 +170,64 @@ def test_format_bot_comments_strips_embedded_sonarqube_static_blocks() -> None:
     assert "AI review finding: race condition on concurrent write." in formatted
 
 
+def test_format_bot_comments_strips_consolidated_v3_quality_gate_section() -> None:
+    consolidated_body = (
+        '#### <a href="https://github.com/org/repo/pull/42/files">'
+        '<img src="https://img.shields.io/badge/Gitar_%C2%B7_AI_code_review-changes_requested_%C2%B7_2_open-bc4c00" '
+        'alt="Gitar · AI code review: changes requested · 2 open"></a> '
+        '<a href="https://sonarcloud.io/dashboard?id=org_repo&pullRequest=42">'
+        '<img src="https://img.shields.io/badge/Quality_Gate-failed-cf222e?style=flat&logo=sonarqubecloud" '
+        'alt="Quality Gate: failed"></a>\n\n'
+        "<h3> ❌ Merge blocked </h3>\n\n"
+        "**AI code review** (1)\n\n"
+        "> 🚨 Security · [Auth token is logged in plain text](https://github.com/org/repo/pull/42#discussion_r1) · `auth.ts`\n\n"
+        "**Quality Gate** (7)\n\n"
+        "> Reliability | Medium · [Do not use Array index in keys](https://github.com/org/repo/pull/42#discussion_r2) (typescript:S6479) · `List.tsx`\n"
+        "> [54.0% Coverage on New Code ↗](https://sonarcloud.io/component_measures?id=org_repo&pullRequest=42) · required ≥ 80%\n\n"
+        "<details>\n"
+        "<summary><b>Non-blocking fixes</b> (1)</summary>\n\n"
+        "**AI code review** (1)\n\n"
+        "> 💡 Performance · [Facet query refetches on every keystroke](https://github.com/org/repo/pull/42#discussion_r3) · `App.tsx`\n\n"
+        "</details>\n"
+    )
+    events = [
+        {
+            "actor": "sonarqubecloud[bot]",
+            "event_type": "issue_comment",
+            "timestamp": "2026-12-18T10:00:00Z",
+            "data": {"body": consolidated_body},
+        }
+    ]
+
+    formatted = _format_bot_comments(events, "sonarqubecloud[bot]")
+
+    assert "Auth token is logged in plain text" in formatted
+    assert "Facet query refetches on every keystroke" in formatted
+    assert "Do not use Array index in keys" not in formatted
+    assert "54.0% Coverage on New Code" not in formatted
+    assert "img.shields.io/badge/Quality_Gate-" not in formatted
+
+
+def test_format_bot_comments_ignores_standalone_v3_quality_gate_comment() -> None:
+    standalone_v3_qg = (
+        '<a href="https://sonarcloud.io/dashboard?id=org_repo&pullRequest=42">'
+        '<img src="https://img.shields.io/badge/Quality_Gate-failed-cf222e?style=flat&logo=sonarqubecloud" '
+        'alt="Quality Gate: failed"></a>\n\n'
+        "**Quality Gate** (2)\n\n"
+        "> [54.0% Coverage on New Code ↗](https://sonarcloud.io/component_measures?id=org_repo&pullRequest=42) · required ≥ 80%\n"
+    )
+    events = [
+        {
+            "actor": "sonarqubecloud[bot]",
+            "event_type": "issue_comment",
+            "timestamp": "2026-12-18T10:00:00Z",
+            "data": {"body": standalone_v3_qg},
+        }
+    ]
+
+    assert _format_bot_comments(events, "sonarqubecloud[bot]") == "(no bot comments)"
+
+
 def test_format_bot_comments_does_not_filter_other_bots() -> None:
     events = [
         {

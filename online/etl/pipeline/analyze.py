@@ -41,18 +41,29 @@ logger = logging.getLogger(__name__)
 
 _HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 
-# Embedded SonarQube Quality Gate blocks inserted into combined summary comments.
+# Embedded SonarQube Quality Gate blocks inserted into combined or consolidated summary comments.
 _SONARQUBE_EMBEDDED_BLOCKS_RE = re.compile(
     r"<!--\s*sq2-sonarqube-results:(?:(?P<slot>badge|blocking|non-blocking|passing|blocking-count|footer):)?start\s*-->"
     r".*?"
     r"<!--\s*sq2-sonarqube-results:(?(slot)(?P=slot):)end\s*-->",
     re.DOTALL,
 )
+# Consolidated PR comment (v3): `**Quality Gate** (N)` or `**Quality Gate**` (optionally
+# nested inside a `>` blockquote under "More info + options") followed by its `> ...` rows.
+_SONARQUBE_CONSOLIDATED_QG_SECTION_RE = re.compile(
+    r"(?m)^(?:>\s*)?\*\*Quality Gate\*\*(?: \(\d+\))?[ \t]*\n(?:(?:>\s*)?\n)*(?:>[^\n]*(?:\n|$))+",
+)
+_SONARQUBE_CONSOLIDATED_QG_BADGE_RE = re.compile(
+    r"<a\b[^>]*>\s*<img\b[^>]*img\.shields\.io/badge/Quality_Gate-[^>]*>\s*</a>",
+    re.IGNORECASE,
+)
 
 
 def _strip_sonarqube_static_sections(body: str) -> str:
-    """Remove embedded SonarQube Quality Gate sections from a combined summary comment."""
-    return _SONARQUBE_EMBEDDED_BLOCKS_RE.sub("", body or "")
+    """Remove embedded SonarQube Quality Gate sections from a combined or consolidated summary comment."""
+    text = _SONARQUBE_EMBEDDED_BLOCKS_RE.sub("", body or "")
+    text = _SONARQUBE_CONSOLIDATED_QG_SECTION_RE.sub("", text)
+    return _SONARQUBE_CONSOLIDATED_QG_BADGE_RE.sub("", text)
 
 
 def _find_bot_review_commit(

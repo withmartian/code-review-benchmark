@@ -1464,3 +1464,21 @@ def test_sonarqube_quality_gate_comment_is_not_a_completed_ai_review() -> None:
     )
     assert not completed_no_review([qg, ai_review], COMMITS, sq)
     assert not later_comment_review([ai_review, later_qg], sq)
+
+    standalone_v3_qg = issue_comment(
+        '<a href="https://sonarcloud.io/dashboard?id=org_repo&pullRequest=1">'
+        '<img src="https://img.shields.io/badge/Quality_Gate-passed-1a7f37?style=flat&logo=sonarqubecloud" '
+        'alt="Quality Gate: passed"></a>\n\n**Quality Gate**',
+        ts="2026-12-17T10:00:00Z",
+        actor=sq,
+    )
+    assert completed_no_review([standalone_v3_qg], COMMITS, sq)
+
+    consolidated = issue_comment(
+        '<img src="https://img.shields.io/badge/Gitar_%C2%B7_AI_code_review-approved-1a7f37"> '
+        '<img src="https://img.shields.io/badge/Quality_Gate-passed-1a7f37">\n\n'
+        "**AI code review** (1)\n\n> Bug: null deref",
+        ts="2026-12-17T10:02:00Z",
+        actor=sq,
+    )
+    assert not completed_no_review([consolidated], COMMITS, sq)

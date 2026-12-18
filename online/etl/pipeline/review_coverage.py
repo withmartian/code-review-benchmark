@@ -39,11 +39,20 @@ _SHA = r"([0-9a-f]{7,40})"
 
 # SonarQube Cloud static-analysis Quality Gate summary comments share the
 # `sonarqubecloud[bot]` / `sonarqube-cloud-us[bot]` actor with Sonar's AI Review Agent.
+# A standalone Quality Gate comment has Quality Gate markers and no AI review section.
 _SONARQUBE_BOTS = ("sonarqubecloud[bot]", "sonarqube-cloud-us[bot]")
 _SONARQUBE_QUALITY_GATE_RE = re.compile(
     r"sonarsource\.github\.io/sonarcloud-github-static-resources/v2/checks/QualityGateBadge/"
+    r"|img\.shields\.io/badge/Quality_Gate-"
     r"|<!--\s*sqra-placement-anchor\s*-->"
     r"|\*\*Quality Gate (?:passed|failed)\*\*",
+    re.IGNORECASE,
+)
+_SONARQUBE_AI_REVIEW_RE = re.compile(
+    r"Gitar[_\s·%C2%B7]+AI[_\s]+code[_\s]+review"
+    r"|\*\*AI code review\*\*"
+    r"|<summary><b>Code Review</b>"
+    r"|<!--\s*gitar-unify-pr-experience:",
     re.IGNORECASE,
 )
 
@@ -54,7 +63,10 @@ def is_sonarqube_bot(chatbot_username: str) -> bool:
 
 def is_sonarqube_quality_gate_comment(body: str) -> bool:
     """Whether an issue comment is a standalone SonarQube static-analysis Quality Gate summary."""
-    return bool(_SONARQUBE_QUALITY_GATE_RE.search(body or ""))
+    text = body or ""
+    if _SONARQUBE_AI_REVIEW_RE.search(text):
+        return False
+    return bool(_SONARQUBE_QUALITY_GATE_RE.search(text))
 
 
 def _is_sonarqube_quality_gate_event(event: dict, chatbot_username: str) -> bool:

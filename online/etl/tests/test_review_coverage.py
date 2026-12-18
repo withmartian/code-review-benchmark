@@ -1443,3 +1443,24 @@ def test_which_files_of_a_fixing_commit_are_source() -> None:
         "go.sum",
     ):
         assert not _is_source(path), path
+
+
+def test_sonarqube_quality_gate_comment_is_not_a_completed_ai_review() -> None:
+    sq = "sonarqubecloud[bot]"
+    qg = issue_comment(
+        "## [![Quality Gate Passed](https://sonarsource.github.io/sonarcloud-github-static-resources"
+        "/v2/checks/QualityGateBadge/qg-passed-20px.png)] **Quality Gate passed**",
+        ts="2026-12-17T10:00:00Z",
+        actor=sq,
+    )
+    assert completed_no_review([qg], COMMITS, sq)
+
+    ai_review = review(A, body="Changes requested", ts="2026-12-17T10:01:00Z", actor=sq)
+    later_qg = issue_comment(
+        "## [![Quality Gate Passed](https://sonarsource.github.io/sonarcloud-github-static-resources"
+        "/v2/checks/QualityGateBadge/qg-passed-20px.png)] **Quality Gate passed**",
+        ts="2026-12-17T10:05:00Z",
+        actor=sq,
+    )
+    assert not completed_no_review([qg, ai_review], COMMITS, sq)
+    assert not later_comment_review([ai_review, later_qg], sq)

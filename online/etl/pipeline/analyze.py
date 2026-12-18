@@ -24,6 +24,8 @@ from pipeline.review_coverage import comment_record_missing
 from pipeline.review_coverage import completed_no_review
 from pipeline.review_coverage import find_review_records
 from pipeline.review_coverage import fix_code_origin
+from pipeline.review_coverage import is_sonarqube_bot
+from pipeline.review_coverage import is_sonarqube_quality_gate_comment
 from pipeline.review_coverage import later_comment_review
 from pipeline.review_coverage import notice_reasons
 from pipeline.review_coverage import other_source_changes_reviewed_code
@@ -38,6 +40,19 @@ from pipeline.review_coverage import sha_index
 logger = logging.getLogger(__name__)
 
 _HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
+
+# Embedded SonarQube Quality Gate blocks inserted into combined summary comments.
+_SONARQUBE_EMBEDDED_BLOCKS_RE = re.compile(
+    r"<!--\s*sq2-sonarqube-results:(?:(?P<slot>badge|blocking|non-blocking|passing|blocking-count|footer):)?start\s*-->"
+    r".*?"
+    r"<!--\s*sq2-sonarqube-results:(?(slot)(?P=slot):)end\s*-->",
+    re.DOTALL,
+)
+
+
+def _strip_sonarqube_static_sections(body: str) -> str:
+    """Remove embedded SonarQube Quality Gate sections from a combined summary comment."""
+    return _SONARQUBE_EMBEDDED_BLOCKS_RE.sub("", body or "")
 
 
 def _find_bot_review_commit(
@@ -69,6 +84,7 @@ def _find_bot_review_commit(
                 return data["commit_id"]
 
     # Strategy 3: last commit before bot's first comment timestamp
+    is_sq = is_sonarqube_bot(chatbot_username)
     bot_first_ts = None
     for e in events:
         if same_github_actor(e.get("actor"), chatbot_username) and e.get("event_type") in (
@@ -76,6 +92,12 @@ def _find_bot_review_commit(
             "review_comment",
             "issue_comment",
         ):
+            if (
+                is_sq
+                and e.get("event_type") == "issue_comment"
+                and is_sonarqube_quality_gate_comment((e.get("data") or {}).get("body") or "")
+            ):
+                continue
             bot_first_ts = e.get("timestamp")
             break
 
@@ -170,6 +192,7 @@ def _format_bot_comments(events: list[dict], chatbot_username: str) -> str:
     Skips review_comment replies (in_reply_to_id set) — these are responses
     to other commenters' threads, not original review suggestions.
     """
+    is_sq = is_sonarqube_bot(chatbot_username)
     lines = []
     comment_num = 1
     for e in events:
@@ -183,16 +206,22 @@ def _format_bot_comments(events: list[dict], chatbot_username: str) -> str:
         if etype == "review_comment" and data.get("in_reply_to_id"):
             continue
 
+        raw_body = data.get("body") or ""
+        if is_sq and etype == "issue_comment":
+            if is_sonarqube_quality_gate_comment(raw_body):
+                continue
+            raw_body = _strip_sonarqube_static_sections(raw_body)
+
         ts = e.get("timestamp", "")
 
         if etype == "review":
             state = data.get("state", "")
-            body = _clean_bot_comment_body(data.get("body") or "")
+            body = _clean_bot_comment_body(raw_body)
             lines.append(f"COMMENT C{comment_num} [REVIEW_BODY state={state} timestamp={ts}]")
             if body:
                 lines.append(body)
         elif etype in ("review_comment", "issue_comment"):
-            body = _clean_bot_comment_body(data.get("body") or "")
+            body = _clean_bot_comment_body(raw_body)
             path = data.get("path") or ""
             line = data.get("line") or ""
             diff_hunk = data.get("diff_hunk") or ""
@@ -230,6 +259,7 @@ def _format_post_review_activity(
 
     # Find the timestamp of hash_x to filter events after it
     # We use the bot's first comment as the cutoff for "after bot review"
+    is_sq = is_sonarqube_bot(chatbot_username)
     bot_first_ts = None
     for e in events:
         if same_github_actor(e.get("actor"), chatbot_username) and e.get("event_type") in (
@@ -237,6 +267,12 @@ def _format_post_review_activity(
             "review_comment",
             "issue_comment",
         ):
+            if (
+                is_sq
+                and e.get("event_type") == "issue_comment"
+                and is_sonarqube_quality_gate_comment((e.get("data") or {}).get("body") or "")
+            ):
+                continue
             bot_first_ts = e.get("timestamp")
             break
 

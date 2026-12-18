@@ -37,6 +37,31 @@ from pipeline.actors import same_github_actor
 _HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 _SHA = r"([0-9a-f]{7,40})"
 
+# SonarQube Cloud static-analysis Quality Gate summary comments share the
+# `sonarqubecloud[bot]` / `sonarqube-cloud-us[bot]` actor with Sonar's AI Review Agent.
+_SONARQUBE_BOTS = ("sonarqubecloud[bot]", "sonarqube-cloud-us[bot]")
+_SONARQUBE_QUALITY_GATE_RE = re.compile(
+    r"sonarsource\.github\.io/sonarcloud-github-static-resources/v2/checks/QualityGateBadge/"
+    r"|<!--\s*sqra-placement-anchor\s*-->"
+    r"|\*\*Quality Gate (?:passed|failed)\*\*",
+    re.IGNORECASE,
+)
+
+
+def is_sonarqube_bot(chatbot_username: str) -> bool:
+    return any(same_github_actor(bot, chatbot_username) for bot in _SONARQUBE_BOTS)
+
+
+def is_sonarqube_quality_gate_comment(body: str) -> bool:
+    """Whether an issue comment is a standalone SonarQube static-analysis Quality Gate summary."""
+    return bool(_SONARQUBE_QUALITY_GATE_RE.search(body or ""))
+
+
+def _is_sonarqube_quality_gate_event(event: dict, chatbot_username: str) -> bool:
+    if event.get("event_type") != "issue_comment" or not is_sonarqube_bot(chatbot_username):
+        return False
+    return is_sonarqube_quality_gate_comment((event.get("data") or {}).get("body") or "")
+
 
 def _reply_to(data: dict) -> object:
     """The comment an inline comment replies to: ``in_reply_to_id`` (GH Archive, REST) or
@@ -415,7 +440,12 @@ def later_comment_review(events: list[dict], chatbot_username: str) -> bool:
     if not reviews_in_issue_comments(chatbot_username):
         return False
     listed = _listed_comment_reviewer(chatbot_username)
-    mine = [e for e in events if same_github_actor(e.get("actor"), chatbot_username)]
+    mine = [
+        e
+        for e in events
+        if same_github_actor(e.get("actor"), chatbot_username)
+        and not _is_sonarqube_quality_gate_event(e, chatbot_username)
+    ]
     times = [
         e.get("timestamp") or "" for e in mine if e.get("event_type") in ("review", "review_comment", "issue_comment")
     ]
@@ -583,6 +613,8 @@ def _comment_review(events: list[dict], chatbot_username: str) -> bool:
     records = [p for p in RECORD_PATTERNS if p.in_issue_comments and same_github_actor(p.bot, chatbot_username)]
     for e in events:
         if e.get("event_type") != "issue_comment" or not same_github_actor(e.get("actor"), chatbot_username):
+            continue
+        if _is_sonarqube_quality_gate_event(e, chatbot_username):
             continue
         body = (e.get("data") or {}).get("body") or ""
         if content:

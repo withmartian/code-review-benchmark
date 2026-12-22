@@ -95,6 +95,7 @@ DEFAULT_CHATBOT_USERNAMES = [
     "macroscopeapp[bot]",
     "qodo-free-for-open-source-projects[bot]",
     "revix-ai-review[bot]",
+    "mergestorm-vortex[bot]",
 ]
 
 

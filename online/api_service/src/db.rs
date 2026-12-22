@@ -136,6 +136,7 @@ const MERGE_INTO: &[(&str, &str)] = &[
     ("qodo-free-for-open-source-projects[bot]", "qodo-code-review[bot]"),
     ("sonarqubecloud[bot]", "gitar-bot[bot]"),
     ("sonarqube-cloud-us[bot]", "gitar-bot[bot]"),
+    ("codeant-ai-for-open-source[bot]", "codeant-ai[bot]"),
 ];
 
 pub(crate) fn build_snapshot(

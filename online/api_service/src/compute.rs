@@ -499,7 +499,7 @@ pub fn pr_volumes(snapshot: &Snapshot, params: &FilterParams) -> VolumesResponse
                 continue;
             }
             seen_chatbots.insert(r.chatbot_idx);
-            data.insert((*date, r.chatbot_idx), r.pr_count);
+            *data.entry((*date, r.chatbot_idx)).or_default() += r.pr_count;
         }
     }
 

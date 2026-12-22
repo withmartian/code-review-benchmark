@@ -88,6 +88,7 @@ DEFAULT_CHATBOT_USERNAMES = [
     "sourcery-ai[bot]",
     "kody-ai[bot]",
     "codeant-ai[bot]",
+    "codeant-ai-for-open-source[bot]",
     "linearb[bot]",
     "luxor-code-review[bot]",
     "sentry[bot]",

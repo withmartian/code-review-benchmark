@@ -1058,3 +1058,159 @@ mod tests {
         assert!((result.records[0].1.precision.unwrap() - 0.9).abs() < 0.001);
     }
 }
+
+/// Display merge: secondary accounts are reported under their primary account.
+mod merge_tests {
+    use crate::compute::leaderboard;
+    use crate::db::{build_snapshot, RawRow, VolumeRawRow};
+    use crate::model::*;
+    use chrono::{TimeZone, Utc};
+    use std::collections::{HashMap, HashSet};
+
+    const PRIMARY: &str = "primary-bot[bot]";
+    const SECONDARY_A: &str = "secondary-a[bot]";
+    const SECONDARY_B: &str = "secondary-b[bot]";
+    const UNRELATED: &str = "unrelated-bot[bot]";
+    const MERGES: &[(&str, &str)] = &[(SECONDARY_A, PRIMARY), (SECONDARY_B, PRIMARY)];
+
+    fn row(pr_id: i32, chatbot_id: i32, user: &str, repo: &str, p: f32, r: f32) -> RawRow {
+        RawRow {
+            pr_id,
+            chatbot_id,
+            precision: Some(p),
+            recall: Some(r),
+            bot_reviewed_at: Some(Utc.with_ymd_and_hms(2026, 12, 1, 12, 0, 0).unwrap()),
+            diff_lines: Some(10),
+            pr_author: Some("alice".to_string()),
+            repo_name: repo.to_string(),
+            pr_number: 1,
+            github_username: user.to_string(),
+            display_name: None,
+            pr_labels_json: None,
+            has_reviews: Some(true),
+            engagement_signals: None,
+        }
+    }
+
+    fn vol(chatbot_id: i32, user: &str, pr_count: i32) -> VolumeRawRow {
+        VolumeRawRow {
+            chatbot_id,
+            date: "2026-12-01".to_string(),
+            pr_count,
+            github_username: user.to_string(),
+            display_name: None,
+        }
+    }
+
+    /// Primary and both secondaries on separate repos, plus an unrelated bot.
+    fn rows() -> Vec<RawRow> {
+        vec![
+            row(1, 10, PRIMARY, "o/primary-repo", 0.9, 0.6),
+            row(2, 11, SECONDARY_A, "o/secondary-a-repo", 0.5, 0.2),
+            row(3, 12, SECONDARY_B, "o/secondary-b-repo", 0.4, 0.1),
+            row(4, 20, UNRELATED, "o/unrelated-repo", 0.7, 0.7),
+        ]
+    }
+
+    fn volumes() -> Vec<VolumeRawRow> {
+        vec![vol(10, PRIMARY, 100), vol(11, SECONDARY_A, 20), vol(12, SECONDARY_B, 3), vol(20, UNRELATED, 7)]
+    }
+
+    fn snapshot(rows: Vec<RawRow>, volumes: Vec<VolumeRawRow>, ignored: &[&str]) -> Snapshot {
+        let ignored: HashSet<String> = ignored.iter().map(|s| s.to_string()).collect();
+        build_snapshot(rows, volumes, &ignored, MERGES).unwrap()
+    }
+
+    fn records(s: &Snapshot) -> Vec<&PrRecord> {
+        s.by_date.values().flatten().chain(s.no_date.iter()).collect()
+    }
+
+    fn idx_of(s: &Snapshot, user: &str) -> u8 {
+        s.chatbots.iter().position(|c| c.github_username == user).unwrap() as u8
+    }
+
+    #[test]
+    fn secondaries_collapse_into_primary_chatbot() {
+        let s = snapshot(rows(), volumes(), &[]);
+
+        let names: Vec<&str> = s.chatbots.iter().map(|c| c.github_username.as_str()).collect();
+        assert_eq!(names.len(), 2, "expected primary + unrelated, got {names:?}");
+        assert!(names.contains(&PRIMARY) && names.contains(&UNRELATED));
+
+        let primary = idx_of(&s, PRIMARY);
+        let mut merged: Vec<i64> = records(&s).iter().filter(|r| r.chatbot_idx == primary).map(|r| r.pr_id).collect();
+        merged.sort();
+        assert_eq!(merged, vec![1, 2, 3]);
+    }
+
+    #[test]
+    fn leaderboard_reports_one_merged_row() {
+        let lb = leaderboard(&snapshot(rows(), volumes(), &[]), &FilterParams::default());
+
+        assert_eq!(lb.rows.len(), 2);
+        assert!(lb.rows.iter().all(|r| r.chatbot != SECONDARY_A && r.chatbot != SECONDARY_B));
+
+        let p = lb.rows.iter().find(|r| r.chatbot == PRIMARY).unwrap();
+        assert_eq!(p.scored_prs, 3);
+        assert_eq!(p.total_prs, 123, "volumes of all three accounts are summed");
+        assert!((p.precision - (0.9 + 0.5 + 0.4) / 3.0).abs() < 1e-6);
+        assert!((p.recall - (0.6 + 0.2 + 0.1) / 3.0).abs() < 1e-6);
+
+        let u = lb.rows.iter().find(|r| r.chatbot == UNRELATED).unwrap();
+        assert_eq!((u.scored_prs, u.total_prs), (1, 7));
+    }
+
+    #[test]
+    fn merge_does_not_depend_on_row_order() {
+        let mut rows = rows();
+        rows.reverse();
+        let mut vols = volumes();
+        vols.reverse();
+        let s = snapshot(rows, vols, &[]);
+
+        assert_eq!(s.chatbots.len(), 2);
+        let p = leaderboard(&s, &FilterParams::default()).rows.into_iter().find(|r| r.chatbot == PRIMARY).unwrap();
+        assert_eq!((p.scored_prs, p.total_prs), (3, 123));
+    }
+
+    #[test]
+    fn chatbot_filter_on_primary_includes_secondaries() {
+        let params = FilterParams { chatbots: Some(vec![PRIMARY.to_string()]), ..FilterParams::default() };
+        let lb = leaderboard(&snapshot(rows(), volumes(), &[]), &params);
+        assert_eq!(lb.rows.len(), 1);
+        assert_eq!((lb.rows[0].chatbot.as_str(), lb.rows[0].scored_prs), (PRIMARY, 3));
+    }
+
+    #[test]
+    fn ignoring_primary_hides_merged_row() {
+        let s = snapshot(rows(), volumes(), &[PRIMARY]);
+
+        let hidden = leaderboard(&s, &FilterParams::default());
+        assert_eq!(hidden.rows.iter().map(|r| r.chatbot.as_str()).collect::<Vec<_>>(), vec![UNRELATED]);
+
+        let shown = leaderboard(&s, &FilterParams { include_ignored: true, ..FilterParams::default() });
+        assert_eq!(shown.rows.iter().find(|r| r.chatbot == PRIMARY).unwrap().scored_prs, 3);
+    }
+
+    #[test]
+    fn without_merges_accounts_stay_separate() {
+        let s = build_snapshot(rows(), volumes(), &HashSet::new(), &[]).unwrap();
+        assert_eq!(s.chatbots.len(), 4);
+        assert_eq!(leaderboard(&s, &FilterParams::default()).rows.len(), 4);
+    }
+
+    #[test]
+    fn merged_accounts_on_same_pr_are_not_solo() {
+        // Primary and a secondary both reviewed o/shared#1: two original chatbot_ids, so neither is solo.
+        let rows = vec![
+            row(1, 10, PRIMARY, "o/shared", 0.9, 0.6),
+            row(2, 11, SECONDARY_A, "o/shared", 0.5, 0.2),
+            row(3, 10, PRIMARY, "o/solo", 0.8, 0.5),
+        ];
+        let s = snapshot(rows, vec![], &[]);
+        let solo: HashMap<i64, bool> = records(&s).iter().map(|r| (r.pr_id, r.is_solo_bot)).collect();
+        assert!(!solo[&1]);
+        assert!(!solo[&2]);
+        assert!(solo[&3]);
+    }
+}

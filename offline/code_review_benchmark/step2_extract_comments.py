@@ -11,6 +11,7 @@ import asyncio
 import json
 import os
 from pathlib import Path
+import re
 
 from openai import AsyncOpenAI
 
@@ -18,31 +19,43 @@ RESULTS_DIR = Path("results")
 BENCHMARK_DATA_FILE = RESULTS_DIR / "benchmark_data.json"
 BATCH_SIZE = 50
 
+_HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 
-EXTRACT_PROMPT = """You are analyzing an AI code review comment to extract individual issues mentioned.
 
-The comment may discuss multiple distinct problems. Extract each separate issue as a standalone item.
+EXTRACT_PROMPT = """You are analyzing an AI code review to extract individual issues mentioned.
 
-Code Review Comment:
+Each comment block is labeled as `[INLINE path:line]` (a review comment on a
+specific file/line) or `[SUMMARY]` (a top-level review body or PR comment).
+
+The review may contain multiple comments or discuss multiple distinct problems.
+Extract each separate issue as a standalone item.
+
+Code Review Comments:
 {comment}
 
 Instructions:
 - Extract each distinct code issue, bug, or concern mentioned
+- Include the relevant file path or symbol name when known from the comment header or body
 - Each issue should be a single, specific problem (not a general observation)
-- Ignore meta-commentary like "I found 2 issues" - extract the actual issues
+- Deduplicate issues repeated across `[INLINE ...]` comments and `[SUMMARY]`
+  overview tables or agent-prompt blocks (extract each underlying issue once)
+- Ignore meta-commentary like "I found 2 issues", progress/status banners
+  (e.g. "running a review now"), high-level PR risk/impact summaries or
+  walkthroughs without a concrete defect, and "prompt for AI agents" scaffolding
 - Ignore sign-offs, greetings, or formatting instructions
-- If the comment contains no actionable code review issues, return an empty list
+- If the comments contain no actionable code review issues, return an empty list
 
 Example input:
-"Found several problems: 1) The getUserById function doesn't handle null input, which will cause a crash.
+"[INLINE src/users.py:42]
+Found several problems: 1) The getUserById function doesn't handle null input, which will cause a crash.
 2) The cache key uses user.name but should use user.id for uniqueness.
 Also, consider adding retry logic for the API call."
 
 Example output:
 {{"issues": [
-  "getUserById function doesn't handle null input, causing potential crash",
-  "Cache key uses user.name instead of user.id, breaking uniqueness",
-  "Missing retry logic for API call"
+  "src/users.py: getUserById function doesn't handle null input, causing potential crash",
+  "src/users.py: Cache key uses user.name instead of user.id, breaking uniqueness",
+  "src/users.py: Missing retry logic for API call"
 ]}}
 
 Respond with ONLY a JSON object:
@@ -142,10 +155,37 @@ class CandidateExtractor:
         return await self.call_llm(prompt)
 
 
+def _clean_comment_body(body: str) -> str:
+    """Strip hidden HTML comments that carry bot metadata rather than visible review text."""
+    return _HTML_COMMENT_RE.sub("", body).strip()
+
+
+def _format_comment_header(path: str | None, line: int | None) -> str:
+    """Format the comment-type header for a review comment block."""
+    if not path:
+        return "[SUMMARY]"
+    return f"[INLINE {path}:{line}]" if line is not None else f"[INLINE {path}]"
+
+
 def get_all_comment_text(review_comments: list[dict]) -> str:
-    """Combine all comment bodies into a single text for extraction."""
-    bodies = [c["body"] for c in review_comments if c.get("body")]
-    return "\n\n---\n\n".join(bodies)
+    """Combine all comment bodies into a single labeled text for extraction.
+
+    Inline comments preserve their file path and line number so extraction retains
+    location context even when the comment body does not repeat the filename.
+    Non-inline review bodies and PR comments are labeled as ``[SUMMARY]`` so the
+    extractor can distinguish top-level overviews from inline findings.
+    """
+    blocks = []
+    for c in review_comments:
+        raw_body = c.get("body")
+        if not raw_body:
+            continue
+        body = _clean_comment_body(raw_body)
+        if not body:
+            continue
+        header = _format_comment_header(c.get("path"), c.get("line"))
+        blocks.append(f"{header}\n{body}")
+    return "\n\n---\n\n".join(blocks)
 
 
 async def process_batch(tasks: list, batch_size: int = BATCH_SIZE) -> list:

@@ -3242,17 +3242,17 @@
           "golden_comment": "The translation is in Italian instead of Lithuanian. This should be translated to Lithuanian to match the file's locale (messages_lt.properties).",
           "severity": "Medium",
           "category": "doc_defect",
-          "matched_candidate": "The Lithuanian bundle contains Italian text instead of the Lithuanian translation.",
+          "matched_candidate": "The Lithuanian localization bundle contains an Italian translation for the mobile app installation prompt instead of a Lithuanian translation.",
           "confidence": 1.0,
-          "reasoning": "Both comments identify the same locale mismatch: the Lithuanian bundle contains Italian text instead of a Lithuanian translation."
+          "reasoning": "Both comments identify the same locale mismatch: the Lithuanian bundle contains an Italian translation where a Lithuanian translation is expected."
         },
         {
           "golden_comment": "The totpStep1 value uses Traditional Chinese terms in the Simplified Chinese file (zh_CN), which is likely incorrect for this locale. Please verify the locale\u2011appropriate translation.",
           "severity": "Medium",
           "category": "doc_defect",
-          "matched_candidate": "The Simplified Chinese bundle contains Traditional Chinese text instead of Simplified Chinese.",
-          "confidence": 0.98,
-          "reasoning": "Both identify Traditional Chinese text in the Simplified Chinese bundle. The candidate omits the totpStep1 key but describes the same locale mismatch."
+          "matched_candidate": "The Simplified Chinese localization bundle uses Traditional Chinese for the mobile app installation prompt instead of Simplified Chinese.",
+          "confidence": 0.99,
+          "reasoning": "Both comments flag the same locale mismatch: the totpStep1 mobile app installation prompt uses Traditional Chinese in the Simplified Chinese (zh_CN) bundle."
         }
       ],
       "false_positives": [],
@@ -6130,30 +6130,30 @@
           "golden_comment": "In AccessTokenContext constructor, the fourth Objects.requireNonNull validates grantType twice instead of validating rawTokenId, allowing null rawTokenId values to pass validation.",
           "severity": "Critical",
           "category": "bug",
-          "matched_candidate": "The null check for rawTokenId passes grantType to requireNonNull, so it fails to reject a null rawTokenId.",
+          "matched_candidate": "The null check validates grantType instead of rawTokenId, leaving a null rawTokenId undetected.",
           "confidence": 1.0,
-          "reasoning": "Both identify that the null check validates grantType instead of rawTokenId, allowing a null rawTokenId to pass."
+          "reasoning": "Both comments identify the same bug: the null check validates grantType instead of rawTokenId, allowing a null rawTokenId to pass validation."
         },
         {
           "golden_comment": "In isAccessTokenId, the substring for the grant shortcut and the equality check look inverted: the grant shortcut occupies indices 4\u20135 (substring(4,6)), and a match should return true (combined with UUID check), not false.",
           "severity": "High",
           "category": "bug",
-          "matched_candidate": "The grant check is inverted and returns false when the grant shortcut matches the expected value.",
+          "matched_candidate": "The grant check condition is inverted and returns false when the grant shortcut matches.",
           "confidence": 0.98,
-          "reasoning": "The candidate identifies the inverted grant check: a matching shortcut incorrectly returns false. It omits the substring bounds but still flags the same core bug."
+          "reasoning": "The candidate identifies the same inverted grant-shortcut check: a match incorrectly returns false. It omits the substring bounds but captures the core bug."
         },
         {
           "golden_comment": " Catching generic RuntimeException is too broad. The implementation throws IllegalArgumentException specifically - catch that instead for more precise testing.",
           "severity": "Low",
           "category": "bug",
-          "matched_candidate": "The test catches RuntimeException and swallows the NullPointerException from the unset sessionFactory, allowing it to pass without exercising the unknown-grant path.",
+          "matched_candidate": "The test catches RuntimeException, allowing a NullPointerException from the unset sessionFactory to make the test pass without exercising the unknown-grant path.",
           "confidence": 0.99,
-          "reasoning": "Both comments identify the same problem: catching RuntimeException lets the test pass on an unexpected exception instead of verifying the intended IllegalArgumentException. The candidate gives a concrete example of that false positive."
+          "reasoning": "Both identify that catching RuntimeException is too broad and can let the test pass without verifying the expected IllegalArgumentException. The candidate gives a concrete example: an unrelated NullPointerException."
         }
       ],
       "false_positives": [
         {
-          "candidate": "The TokenExchangeGrantTypeFactory import is unused because the code uses OAuth2Constants.TOKEN_EXCHANGE_GRANT_TYPE instead."
+          "candidate": "The TokenExchangeGrantTypeFactory import is unused."
         }
       ],
       "false_negatives": [
@@ -8398,10 +8398,10 @@
       "true_positives": [],
       "false_positives": [
         {
-          "candidate": "The diff re-indents the factory lookup even though it is unrelated to recovery-code support."
+          "candidate": "The diff re-indents the factory lookup without changing its behavior, an unrelated change to recovery-code support."
         },
         {
-          "candidate": "The serialization IOException is wrapped in a bare RuntimeException instead of being propagated or handled at the required-action boundary."
+          "candidate": "The required-action boundary wraps a serialization IOException in a bare RuntimeException instead of handling or propagating the checked exception."
         }
       ],
       "false_negatives": [
@@ -10391,7 +10391,7 @@
       "true_positives": [],
       "false_positives": [
         {
-          "candidate": "The feature-disabled gate in UpdateCompatibilityCheck.run() is untested because testFeatureNotEnabled only launches UpdateCompatibilityMetadata, not the check subcommand."
+          "candidate": "testFeatureNotEnabled only runs UpdateCompatibilityMetadata, leaving the feature-disabled gate in the check subcommand's UpdateCompatibilityCheck.run() untested."
         }
       ],
       "false_negatives": [
@@ -13512,9 +13512,9 @@
           "golden_comment": "Inconsistent feature flag bug causing orphaned permissions. The AdminPermissions event listener, responsible for cleaning up permissions upon role, client, or group removal, is incorrectly guarded by the ADMIN_FINE_GRAINED_AUTHZ (V1) feature flag. This is inconsistent with other methods in the class that use ADMIN_FINE_GRAINED_AUTHZ_V2. Consequently, if ADMIN_FINE_GRAINED_AUTHZ_V2 is enabled but V1 is not, the permission cleanup logic will not execute, leading to orphaned permission data. Cleanup should occur regardless of which fine-grained authorization version is enabled.",
           "severity": "High",
           "category": "bug",
-          "matched_candidate": "Gating the cleanup listener on ADMIN_FINE_GRAINED_AUTHZ leaves permission resources behind when roles, clients, or groups are removed while the flag is disabled.",
+          "matched_candidate": "Gating the cleanup listener on ADMIN_FINE_GRAINED_AUTHZ leaves permission resources behind when a role, client, or group is removed while the flag is disabled.",
           "confidence": 0.99,
-          "reasoning": "Both identify the same bug: gating the cleanup listener on the V1 flag leaves orphaned permissions after role, client, or group removal when V1 is disabled. The candidate omits the explicit V2-only scenario but captures the faulty guard and its consequence."
+          "reasoning": "The candidate identifies the same bug: the V1 flag gates the cleanup listener, leaving orphaned permissions when V1 is disabled. It does not explicitly mention the V2-only configuration, but that configuration is covered by the failure it describes."
         }
       ],
       "false_positives": [],
@@ -15838,39 +15838,39 @@
           "golden_comment": "In GroupPermissionsV2.canManage(), the permission fallback checks for both VIEW and MANAGE scopes (hasPermission(null, AdminPermissionsSchema.VIEW, AdminPermissionsSchema.MANAGE)), but canManage() should only grant access for MANAGE scope, not VIEW. This means users with only VIEW permission on groups can pass the canManage() check, granting them write access they should not have. The canView() method correctly checks both VIEW and MANAGE, but canManage() should only check MANAGE.",
           "severity": "High",
           "category": "bug",
-          "matched_candidate": "GroupPermissionsV2.canManage() accepts VIEW as well as MANAGE, incorrectly granting group-management access to callers with only global group-view permission.",
+          "matched_candidate": "GroupPermissionsV2.canManage() accepts VIEW as an alternative to MANAGE, incorrectly treating callers with only global group view permission as authorized to manage groups.",
           "confidence": 1.0,
-          "reasoning": "Both identify that canManage() incorrectly accepts VIEW when it should require MANAGE, allowing view-only users to manage groups."
+          "reasoning": "Both identify the same authorization bug: GroupPermissionsV2.canManage() accepts VIEW alone when it should require MANAGE."
         },
         {
           "golden_comment": "In getGroupIdsWithViewPermission, hasPermission is called with groupResource.getId() and the same groupResource.getId() is added to granted, but hasPermission resolves resources by name (treating the argument as a group id) and the GroupPermissionEvaluator contract says this method returns group IDs that are later used as UserModel.GROUPS and in getUsersCount group filters. This mismatch means per-group VIEW_MEMBERS/MANAGE_MEMBERS permissions may not yield the expected group IDs for filtering and counts, and evaluation may effectively only look at the type-level 'all-groups' resource; consider revisiting whether this should operate on the underlying group ids (resource names) instead so it aligns with the JPA queries and the interface contract.",
           "severity": "High",
           "category": "api",
-          "matched_candidate": "getGroupIdsWithViewPermission passes internal resource UUIDs to hasPermission instead of resource names (group IDs), causing valid group-level view grants to be missed.",
+          "matched_candidate": "getGroupIdsWithViewPermission uses internal resource UUIDs instead of group IDs for permission checks and returned values, causing group-level grants to be missed and the GROUPS filter in user search and count to fail to match.",
           "confidence": 1.0,
-          "reasoning": "Both identify the same ID mismatch: getGroupIdsWithViewPermission passes internal resource UUIDs to hasPermission, which expects resource names representing group IDs, so valid per-group grants can be missed."
+          "reasoning": "Both comments identify the same mismatch: the method uses internal resource IDs for permission checks and return values where underlying group IDs are expected, causing per-group grants to be missed and user search and count filters to use the wrong IDs."
         }
       ],
       "false_positives": [
         {
-          "candidate": "Removing the usersEvaluator::canView filter from the admin user search exposes all realm users to callers who lack both global and group-level user-view permissions."
+          "candidate": "Removing the usersEvaluator::canView filter from admin user search exposes every realm user to callers with neither global nor group-level user view permission."
         },
         {
-          "candidate": "BruteForceUsersResource.searchForUser (line 152) also omits the per-user canView filter, exposing all realm users to callers who lack both global and group-level user-view permissions."
+          "candidate": "BruteForceUsersResource.searchForUser in rest/admin-ui-ext also omits the per-user canView filter, exposing every realm user to callers with neither global nor group-level user view permission."
         },
         {
-          "candidate": "When both fine-grained admin authorization features are enabled, the synchronous GroupRemovedEvent listener calls the unsupported GroupPermissionsV2.setPermissionsEnabled method, aborting group deletion."
+          "candidate": "When both fine-grained admin authorization versions are enabled, the group-removal listener calls the unsupported GroupPermissionsV2.setPermissionsEnabled method, throwing an exception and aborting group deletion."
         }
       ],
       "false_negatives": [],
       "errors": [],
-      "total_candidates": 6,
+      "total_candidates": 5,
       "total_golden": 2,
       "tp": 2,
       "fp": 3,
       "fn": 0,
       "errors_count": 0,
-      "precision": 0.3333333333333333,
+      "precision": 0.4,
       "recall": 1.0,
       "tool": "revix",
       "repo_name": "keycloak__keycloak__revix__PR37038__20261208",
@@ -18695,13 +18695,13 @@
       "true_positives": [],
       "false_positives": [
         {
-          "candidate": "The DER signature test only checks a decoder round-trip and never verifies the encoded signature with the JDK Signature API, allowing encoding errors tolerated by the decoder to pass."
+          "candidate": "The DER round-trip test does not verify the encoded signature with the JDK Signature API, so it can pass even if the decoder accepts an encoding the JDK rejects."
         },
         {
-          "candidate": "DefaultCryptoProvider, FIPS1402Provider, and WildFlyElytronProvider all return priority 200, so when multiple providers are present, selection depends on ServiceLoader order rather than failing fast on a tie."
+          "candidate": "DefaultCryptoProvider, FIPS1402Provider, and WildFlyElytronProvider all have priority 200, so when multiple providers are present, selection depends on ServiceLoader order rather than failing fast on a tie."
         },
         {
-          "candidate": "The test reuses one default EC key pair for ES256, ES384, and ES512, so the key curve may not match each algorithm and the test may not exercise algorithm-specific signature lengths."
+          "candidate": "The test reuses one EC key pair for ES256, ES384, and ES512, so it may use the wrong curve and fail to exercise the expected signature length for each algorithm."
         }
       ],
       "false_negatives": [
@@ -20818,20 +20818,20 @@
           "golden_comment": "The reader thread isn\u2019t waited for; flipping deletedAll to true and asserting immediately can race and miss exceptions added just after the flag change, making this test flaky.",
           "severity": "Medium",
           "category": "concurrency",
-          "matched_candidate": "The test checks the reader's exception list before joining the reader thread, so a late exception can go unnoticed and the test can pass incorrectly.",
+          "matched_candidate": "The test checks for reader exceptions without joining the reader thread, so it can miss an exception from the final list request.",
           "confidence": 1.0,
-          "reasoning": "Both identify the same race: the test checks for exceptions before the reader thread finishes, so a late exception can be missed and the test can pass incorrectly."
+          "reasoning": "Both comments identify the same race: the test checks for exceptions before the reader thread finishes, so it can miss an exception from the final request."
         }
       ],
       "false_positives": [
         {
-          "candidate": "The test does not assert the admin events emitted when groups are created or deleted."
+          "candidate": "The test does not assert the admin audit events for group creation and deletion."
         },
         {
-          "candidate": "Created groups are not registered for managed realm cleanup, so a test failure can leave test data behind."
+          "candidate": "Group IDs are not registered for managed realm cleanup after creation, so a test failure can leave groups behind."
         },
         {
-          "candidate": "If group deletion throws, the reader's stop flag is never set, so the non-daemon reader can poll indefinitely and hang the test JVM."
+          "candidate": "If group deletion throws, the reader's stop flag is never set, so the non-daemon thread can keep polling and hang the test JVM."
         }
       ],
       "false_negatives": [
@@ -22933,17 +22933,17 @@
           "golden_comment": "In UsernameForm.authenticate(), isConditionalPasskeysEnabled() is called without passing the required UserModel parameter.",
           "severity": "Medium",
           "category": "api",
-          "matched_candidate": "isConditionalPasskeysEnabled() is called without an argument, but the only declared method requires a UserModel parameter.",
+          "matched_candidate": "isConditionalPasskeysEnabled() is called without arguments, but the only declared helper is in UsernamePasswordForm and requires a UserModel parameter.",
           "confidence": 1.0,
-          "reasoning": "Both comments identify the same missing argument: isConditionalPasskeysEnabled() is called without the required UserModel parameter."
+          "reasoning": "Both comments identify the same bug: isConditionalPasskeysEnabled() is called without its required UserModel argument."
         },
         {
           "golden_comment": "With isConditionalPasskeysEnabled(UserModel user) requiring user != null, authenticate(...) will not call webauthnAuth.fillContextForm(context) on the initial login page where context.getUser() is still null, so conditional passkey UI will not be set up for first-time passkey login. Consider whether this should also be enabled when no user has been selected yet so ID-less passkey authentication on the initial login form continues to work.",
           "severity": "Medium",
           "category": "speculative",
-          "matched_candidate": "The helper returns false when context.getUser() is null, reversing the original condition and causing the first login page to skip fillContextForm, so neither the passkey form nor the conditional UI renders.",
-          "confidence": 0.99,
-          "reasoning": "Both identify the same regression: when no user is selected on the initial login page, the helper returns false, causing authenticate to skip fillContextForm and preventing conditional passkey setup."
+          "matched_candidate": "The passkey check is inverted for the no-user case: on the initial login page, the helper returns false, so fillContextForm is skipped and neither the passkey form nor the conditional UI renders.",
+          "confidence": 1.0,
+          "reasoning": "Both identify that the helper returns false when no user is selected on the initial login page, causing fillContextForm to be skipped and preventing conditional passkey UI setup."
         }
       ],
       "false_positives": [],
@@ -26035,33 +26035,33 @@
           "golden_comment": "The test_basic function in test_consumer.py uses a monkeypatched time.sleep that returns immediately, but then calls time.sleep(0.1) expecting it to actually wait.",
           "severity": "Low",
           "category": "test_gap",
-          "matched_candidate": "The test's time.sleep(0.1) call is a no-op because time.sleep is still monkeypatched, so the test can proceed before the expected output appears and become flaky.",
+          "matched_candidate": "The test's `time.sleep(0.1)` is a no-op because `time.sleep` is still monkeypatched, so the test can race with the expected output and become flaky.",
           "confidence": 1.0,
-          "reasoning": "Both comments identify that the monkeypatch makes time.sleep(0.1) return immediately instead of waiting as intended."
+          "reasoning": "Both identify the same bug: the monkeypatch makes time.sleep(0.1) return immediately instead of waiting. The candidate also notes the resulting race risk."
         },
         {
           "golden_comment": "Because flusher processes are created via multiprocessing.get_context('spawn').Process, they are instances of multiprocessing.context.SpawnProcess, which on POSIX is not a subclass of multiprocessing.Process, so this isinstance check will always be false and hung processes won't be killed here.",
           "severity": "High",
           "category": "bug",
-          "matched_candidate": "The isinstance(process, multiprocessing.Process) check excludes spawn-context processes, so a hung flusher is not killed before its replacement starts.",
+          "matched_candidate": "The `isinstance(process, multiprocessing.Process)` check excludes `SpawnProcess` instances, so a hung spawn-context flusher is not killed before its replacement starts.",
           "confidence": 1.0,
-          "reasoning": "Both comments identify the same bug: the isinstance check excludes spawn-context processes, so hung flushers are not killed."
+          "reasoning": "Both identify the same bug: the isinstance check excludes SpawnProcess instances, so hung spawn-context flushers are not killed."
         },
         {
           "golden_comment": "Sleep in test_consumer.py won\u2019t actually wait because time.sleep was monkeypatched above; consider restoring sleep or using a different sync to ensure the flusher has time to process.",
           "severity": "Medium",
           "category": "test_gap",
-          "matched_candidate": "The test's time.sleep(0.1) call is a no-op because time.sleep is still monkeypatched, so the test can proceed before the expected output appears and become flaky.",
+          "matched_candidate": "The test's `time.sleep(0.1)` is a no-op because `time.sleep` is still monkeypatched, so the test can race with the expected output and become flaky.",
           "confidence": 1.0,
-          "reasoning": "Both comments identify that the monkeypatch makes time.sleep a no-op, so the test may proceed before the flusher finishes."
+          "reasoning": "Both identify that the monkeypatched sleep does not wait, leaving the test free to check the output before the flusher finishes."
         }
       ],
       "false_positives": [
         {
-          "candidate": "The --flusher-processes option accepts negative values, which leave the process-to-shards map empty and cause a KeyError during consumer construction instead of a clear validation error."
+          "candidate": "The `--flusher-processes` option accepts negative values without validation, leaving the shard map empty and causing a `KeyError` during consumer construction instead of a clear validation error."
         },
         {
-          "candidate": "Passing --flusher-processes=0 silently selects all shards because the fallback treats zero as an omitted value."
+          "candidate": "Passing `--flusher-processes=0` silently selects all shards because the `or` fallback treats zero as unset, contrary to the help text's documented default of one process."
         }
       ],
       "false_negatives": [
@@ -29968,34 +29968,31 @@
           "golden_comment": "Hardcoded empty data passed to TableWidgetVisualization causes it to always render an empty table instead of displaying actual results when the feature flag is enabled.",
           "severity": "Medium",
           "category": "bug",
-          "matched_candidate": "With `use-table-widget-visualization` enabled, the branch passes empty data and metadata instead of the current `result`, leaving dashboard table charts blank.",
+          "matched_candidate": "With `use-table-widget-visualization` enabled, the branch passes empty data and metadata instead of the current `result`, causing dashboard table charts to render blank.",
           "confidence": 1.0,
-          "reasoning": "Both identify that the feature-enabled branch passes empty data to TableWidgetVisualization instead of the actual results, causing the table to render blank."
+          "reasoning": "Both identify that the feature-flagged branch passes empty data instead of the actual results, causing the table to render blank."
         },
         {
           "golden_comment": "Validation logic incorrectly uses .get('timestamp'), which treats a timestamp of 0 as absent. It should directly check 'timestamp' in self.initial_data to ensure proper field presence detection, preventing both 'age=0' and 'timestamp' from passing mutual-exclusion validation.",
           "severity": "High",
           "category": "bug",
-          "matched_candidate": "`validate_timestamp` treats the valid value `age: 0` as absent, allowing both `age` and `timestamp` to be supplied despite the mutual-exclusion rule.",
-          "confidence": 0.89,
-          "reasoning": "Both identify the same mutual-exclusion failure: a supplied zero is treated as missing, allowing age and timestamp to be submitted together. The candidate describes the age=0 case, while the golden comment specifically points to the timestamp lookup."
+          "matched_candidate": "`validate_timestamp` treats `age: 0` as absent, allowing a report to include both `age` and `timestamp` despite the mutual-exclusion rule.",
+          "confidence": 0.86,
+          "reasoning": "Both identify a truthiness check that treats zero as missing and lets age and timestamp pass mutual-exclusion validation together. The candidate attributes the check to age rather than timestamp, but describes the same validation failure."
         }
       ],
       "false_positives": [
         {
-          "candidate": "It is unclear whether `get_merged_pr_single_issue_template` is available on `PRCommentWorkflow` or `GitHubPRCommentWorkflow`, rather than only on `CommitContextIntegration`."
+          "candidate": "`get_merged_pr_single_issue_template` may be defined only on `CommitContextIntegration`, making it unavailable on `PRCommentWorkflow` and `GitHubPRCommentWorkflow`."
         },
         {
-          "candidate": "It is unclear whether `get_environment_info` is available on `PRCommentWorkflow` or `GitHubPRCommentWorkflow`, rather than only on `CommitContextIntegration`."
+          "candidate": "`get_environment_info` may be defined only on `CommitContextIntegration`, making it unavailable on `PRCommentWorkflow` and `GitHubPRCommentWorkflow`."
         },
         {
-          "candidate": "A failed background refetch can set `isError` while retaining the last successful summary, but the error branch discards that summary and hides the card."
+          "candidate": "A failed background refetch can set `isError` while retaining the last successful data, but the error branch discards that data and causes the summary card to disappear."
         },
         {
-          "candidate": "The custom renderer's truthiness check falls back to the default renderer when the custom renderer intentionally returns `null`, `false`, or `0`."
-        },
-        {
-          "candidate": "The custom header renderer's truthiness check falls back to the default header renderer when the custom header renderer intentionally returns `null`, `false`, or `0`."
+          "candidate": "The custom renderer and header renderer use truthiness checks that fall back to the default renderer for intentional `null`, `false`, or `0` results instead of falling back only on `undefined`."
         }
       ],
       "false_negatives": [
@@ -30021,13 +30018,13 @@
         }
       ],
       "errors": [],
-      "total_candidates": 7,
+      "total_candidates": 6,
       "total_golden": 6,
       "tp": 2,
-      "fp": 5,
+      "fp": 4,
       "fn": 4,
       "errors_count": 0,
-      "precision": 0.2857142857142857,
+      "precision": 0.3333333333333333,
       "recall": 0.3333333333333333,
       "tool": "revix",
       "repo_name": "sentry__sentry-greptile__revix__PR5__20261208",
@@ -32953,24 +32950,38 @@
     },
     "revix": {
       "skipped": false,
-      "true_positives": [],
-      "false_positives": [],
-      "false_negatives": [
+      "true_positives": [
         {
           "golden_comment": "The OptimizedCursorPaginator in organization_auditlogs.py attempts to use negative slice offsets on Django querysets, but Django querysets do not support negative slicing and will raise an AssertionError.",
           "severity": "High",
-          "category": "bug"
+          "category": "bug",
+          "matched_candidate": "The optimized paginator's negative-offset branch uses the negative offset as a Django queryset slice index, causing a 500 instead of rejecting the cursor with BadPaginationError.",
+          "confidence": 1.0,
+          "reasoning": "Both comments identify the same bug: the paginator uses a negative slice index on a Django queryset, which Django rejects. The candidate describes the resulting 500 rather than naming the AssertionError."
         },
         {
           "golden_comment": "When requests are authenticated with API keys or org auth tokens (which have user_id=None), organization_context.member is None. Line 71 attempts to access organization_context.member.has_global_access without checking if member is None, causing an AttributeError crash when optimized_pagination=true is used, even though the request passed all permission checks with valid org:write scope.",
           "severity": "High",
-          "category": "bug"
+          "category": "bug",
+          "matched_candidate": "The audit log membership check dereferences organization_context.member without checking for None, causing an AttributeError for non-superuser requesters without a membership even when optimized pagination is disabled.",
+          "confidence": 0.98,
+          "reasoning": "Both identify the same unchecked dereference of organization_context.member and the resulting AttributeError when it is None. The candidate differs on when the bug is triggered, but identifies the same underlying defect."
         },
         {
           "golden_comment": "get_item_key assumes a numeric key, but the paginator is used with order_by=-datetime in the audit logs endpoint; calling math.floor/ceil on a datetime will raise a TypeError.",
           "severity": "High",
-          "category": "bug"
-        },
+          "category": "bug",
+          "matched_candidate": "The optimized paginator passes a datetime directly to math.floor instead of converting it to a numeric timestamp, causing a TypeError and a 500 when cursor construction processes returned rows.",
+          "confidence": 1.0,
+          "reasoning": "Both identify the same bug: the paginator passes a datetime sort key to math.floor, which expects a number and raises TypeError."
+        }
+      ],
+      "false_positives": [
+        {
+          "candidate": "Clamping a negative cursor offset to zero silently accepts an invalid cursor while leaving the original negative offset in use for next-cursor calculation."
+        }
+      ],
+      "false_negatives": [
         {
           "golden_comment": "Importing non-existent OptimizedCursorPaginator",
           "severity": "Low",
@@ -32978,14 +32989,14 @@
         }
       ],
       "errors": [],
-      "total_candidates": 0,
+      "total_candidates": 4,
       "total_golden": 4,
-      "tp": 0,
-      "fp": 0,
-      "fn": 4,
+      "tp": 3,
+      "fp": 1,
+      "fn": 1,
       "errors_count": 0,
-      "precision": 0.0,
-      "recall": 0.0,
+      "precision": 0.75,
+      "recall": 0.75,
       "tool": "revix",
       "repo_name": "sentry__sentry-greptile__revix__PR1__20261208",
       "pr_url": "https://github.com/code-review-benchmark/sentry__sentry-greptile__revix__PR1__20261208/pull/1"
@@ -35157,9 +35168,9 @@
           "golden_comment": "A race condition in BuildIndex allows multiple goroutines to concurrently build the same expensive index for the same key. This is caused by moving the b.cacheMu lock from protecting the entire function to only protecting the final cache assignment. ",
           "severity": "High",
           "category": "concurrency",
-          "matched_candidate": "getOrCreateIndex does not serialize index builds for the same key, so concurrent builds can both call bleve.New on the same on-disk directory and cause the second build to fail. This can occur when index_file_threshold is below 10 or when a request overlaps startup initialization for the same key.",
-          "confidence": 0.99,
-          "reasoning": "Both comments identify the same race: concurrent callers can build an index for the same key because the build itself is not serialized. The candidate adds a specific failure mode when both builds use the same on-disk directory."
+          "matched_candidate": "getOrCreateIndex checks the cache and builds without a per-key lock, so concurrent builds for the same key can call bleve.New on the same directory and cause one build to fail. This can occur when index_file_threshold is below 10 or when a request overlaps startup initialization for the same key.",
+          "confidence": 0.98,
+          "reasoning": "Both comments identify the same race: the cache lookup and index build are not synchronized, so concurrent goroutines can build the same index for the same key. The candidate adds a possible failure mode and specific triggers."
         }
       ],
       "false_positives": [],
@@ -39478,9 +39489,9 @@
           "golden_comment": "The function modifies the config variable to include display values but then returns the original monitor.config instead of the modified version.",
           "severity": "High",
           "category": "bug",
-          "matched_candidate": "The returned context uses `monitor_environment.monitor.config` instead of the modified `config` copy, discarding the display value assigned to `schedule_type`.",
+          "matched_candidate": "The returned context uses `monitor_environment.monitor.config` instead of the modified `config` copy, discarding the display value for `schedule_type`.",
           "confidence": 1.0,
-          "reasoning": "Both comments identify that the function returns the original monitor.config instead of the modified config, losing the display value added for schedule_type."
+          "reasoning": "Both identify the same bug: the function returns the original monitor config instead of the modified copy, so the added display value is lost."
         }
       ],
       "false_positives": [],
@@ -42071,9 +42082,9 @@
           "golden_comment": "The AssignmentSource dataclass uses queued: datetime = timezone.now() as a default field value, which evaluates timezone.now() once at class definition time and shares that single datetime instance across all objects.",
           "severity": "Medium",
           "category": "concurrency",
-          "matched_candidate": "The `queued` default is evaluated at import time, so all `AssignmentSource` instances that use the default share the same timestamp.",
+          "matched_candidate": "The `queued` default is evaluated at import time, so every `AssignmentSource` created without an explicit value gets the same timestamp.",
           "confidence": 1.0,
-          "reasoning": "Both identify that the queued default is evaluated once when AssignmentSource is defined, so instances that use the default share the same timestamp."
+          "reasoning": "Both comments identify that the default for `queued` is evaluated once when the class is defined, so all instances created without an explicit value share the same timestamp."
         }
       ],
       "false_positives": [],
@@ -44345,22 +44356,19 @@
       "true_positives": [],
       "false_positives": [
         {
-          "candidate": "Strategy close() shuts down the factory-owned queue pool shared by all strategies, leaving the next strategy with unusable queues after a rebalance."
+          "candidate": "A strategy's close() shuts down the factory-owned queue pool shared by all strategies. After a rebalance, the new strategy's submit() catches failures when enqueueing to the shut-down queues and marks the offsets complete, dropping messages without processing them."
         },
         {
-          "candidate": "The broad exception handler in submit() marks offsets complete even when enqueueing fails, causing unprocessed messages to be dropped."
+          "candidate": "The commit assertion passes even if no commit occurs, so the test does not verify that an error leaves other messages able to commit."
         },
         {
-          "candidate": "The commit test assertion passes even if no commit occurs, so it does not verify that test_partition reaches offset 102 despite the failure at offset 100."
+          "candidate": "The test waits only 0.2 seconds for a commit thread that runs about once per second, making the commit check timing-dependent."
         },
         {
-          "candidate": "The commit test waits only 0.2 seconds even though the commit thread runs about once per second, making the test timing-dependent."
+          "candidate": "Asserting total_items > 0 after submission is racy because workers may drain the queues before the assertion runs."
         },
         {
-          "candidate": "The total_items > 0 assertion is racy because workers can drain the queues before the assertion runs."
-        },
-        {
-          "candidate": "The unbounded queues do not provide the documented backpressure, allowing the in-memory backlog to grow without limit when result_processor is slower than polling."
+          "candidate": "The queues are unbounded despite the documented backpressure guarantee, so the in-memory backlog can grow without limit when result processing is slower than polling."
         }
       ],
       "false_negatives": [
@@ -44376,10 +44384,10 @@
         }
       ],
       "errors": [],
-      "total_candidates": 6,
+      "total_candidates": 5,
       "total_golden": 2,
       "tp": 0,
-      "fp": 6,
+      "fp": 5,
       "fn": 2,
       "errors_count": 0,
       "precision": 0.0,
@@ -47532,62 +47540,63 @@
           "golden_comment": "OptimizedCursorPaginator's negative-offset branch in get_result() passes cursor.offset directly as start_offset to queryset slicing when enable_advanced_features is True and cursor.offset < 0.",
           "severity": "Critical",
           "category": "bug",
-          "matched_candidate": "Negative cursor offsets are accepted and can reach `OptimizedCursorPaginator` unchanged for previous-page requests. Django rejects the resulting negative queryset slice, causing HTTP 500 instead of a client error.",
+          "matched_candidate": "The optimized paginator accepts a negative offset on a previous-page cursor and passes it to a Django queryset slice, causing an unhandled exception and a 500 instead of a 400.",
           "confidence": 0.99,
-          "reasoning": "Both comments identify the same bug: OptimizedCursorPaginator passes a negative cursor offset unchanged into queryset slicing. The candidate describes the resulting HTTP 500 without naming the feature flag."
+          "reasoning": "Both comments identify the same bug: the optimized paginator passes a negative cursor offset directly to queryset slicing. The candidate describes the resulting exception but does not name the feature flag."
         },
         {
           "golden_comment": "In BasePaginator.get_result(), when cursor.is_prev is True, it sets start_offset = offset without clamping, allowing negative offset values to be passed to queryset slicing.",
           "severity": "High",
           "category": "bug",
-          "matched_candidate": "Negative cursor offsets are accepted and can reach `OptimizedCursorPaginator` unchanged for previous-page requests. Django rejects the resulting negative queryset slice, causing HTTP 500 instead of a client error.",
-          "confidence": 0.99,
-          "reasoning": "Both identify the same bug: previous-page requests pass an unclamped negative cursor offset to queryset slicing. The candidate also describes the resulting HTTP 500."
+          "matched_candidate": "The optimized paginator accepts a negative offset on a previous-page cursor and passes it to a Django queryset slice, causing an unhandled exception and a 500 instead of a 400.",
+          "confidence": 1.0,
+          "reasoning": "Both identify the same bug: an unclamped negative offset from a previous-page cursor reaches Django queryset slicing. The candidate also describes the resulting HTTP error."
         },
         {
           "golden_comment": "OptimizedCursorPaginator.get_item_key uses floor/ceil on a datetime key (order_by='-datetime'), causing TypeError.",
           "severity": "High",
           "category": "bug",
-          "matched_candidate": "`get_item_key` passes a `datetime` directly to `math.floor`, raising `TypeError` whenever datetime-ordered results are nonempty.",
+          "matched_candidate": "`get_item_key` passes a `datetime` directly to `math.floor`, causing a `TypeError` whenever pagination returns a non-empty result set.",
           "confidence": 1.0,
-          "reasoning": "Both identify the same bug: get_item_key applies numeric rounding to a datetime key, raising TypeError. Naming only floor does not change the underlying issue."
-        },
-        {
-          "golden_comment": "Accessing .has_global_access on organization_context.member can raise an AttributeError when organization_context is None, particularly for non-superuser non-member users.",
-          "severity": "High",
-          "category": "bug",
-          "matched_candidate": "The audit log path reads `organization_context.member.has_global_access` even when `optimized_pagination` is off. For non-superusers who pass the permission check without a membership, this raises `AttributeError` and returns HTTP 500.",
-          "confidence": 0.99,
-          "reasoning": "Both comments identify the same unguarded access to organization_context.member.has_global_access, which can raise an AttributeError for non-superusers without a membership. The pagination detail does not change the underlying issue."
+          "reasoning": "Both comments identify the same bug: get_item_key applies math.floor to a datetime sort key, raising a TypeError. The candidate need not mention the ceil branch to match."
         }
       ],
       "false_positives": [
         {
-          "candidate": "When a segment set exceeds 1,000 spans, `ZPOPMIN` evicts the lowest-scored spans without logging or emitting a metric, so flushed segments can be incomplete without any signal."
+          "candidate": "The audit log path reads `organization_context.member.has_global_access` for non-superusers without checking whether `member` is `None`, which can return a 500 even when optimized pagination is disabled."
         },
         {
-          "candidate": "`ZUNIONSTORE` uses the default `SUM` aggregation, which adds together `end_timestamp_precise` scores for members present in both sets and distorts eviction order at both call sites, including line 53."
+          "candidate": "When a segment exceeds 1,000 spans, `ZPOPMIN` evicts the lowest-scored spans without a log or metric, so the flushed segment can be silently incomplete."
         },
         {
-          "candidate": "`_load_segment_data` no longer enforces `max_segment_spans`, leaving the parameter effectively unused and allowing oversized segments to be loaded instead of skipped and logged."
+          "candidate": "`ZUNIONSTORE` uses the default `SUM` aggregation at both call sites, inflating the scores of spans present in both sets and distorting eviction order."
         },
         {
-          "candidate": "Tests do not cover `OptimizedCursorPaginator` or the `optimized_pagination` branch, including valid cursors and rejection of negative offsets."
+          "candidate": "`_load_segment_data` no longer enforces `max_segment_spans`, so oversized segments are neither skipped nor logged and the parameter is effectively unused."
+        },
+        {
+          "candidate": "Tests do not cover `OptimizedCursorPaginator` through the `optimized_pagination` branch with either valid cursors or negative-offset cursors that should be rejected."
         },
         {
           "candidate": "The redirect-chain depth limit was reduced from 10,000 to 1,000 without documenting the change, so segment trees deeper than 1,000 hops are no longer joined."
         }
       ],
-      "false_negatives": [],
+      "false_negatives": [
+        {
+          "golden_comment": "Accessing .has_global_access on organization_context.member can raise an AttributeError when organization_context is None, particularly for non-superuser non-member users.",
+          "severity": "High",
+          "category": "bug"
+        }
+      ],
       "errors": [],
       "total_candidates": 8,
       "total_golden": 4,
-      "tp": 4,
-      "fp": 5,
-      "fn": 0,
+      "tp": 3,
+      "fp": 6,
+      "fn": 1,
       "errors_count": 0,
-      "precision": 0.5,
-      "recall": 1.0,
+      "precision": 0.375,
+      "recall": 0.75,
       "tool": "revix",
       "repo_name": "sentry__sentry-greptile__revix__PR2__20261208",
       "pr_url": "https://github.com/code-review-benchmark/sentry__sentry-greptile__revix__PR2__20261208/pull/1"
@@ -50360,7 +50369,20 @@
     "revix": {
       "skipped": false,
       "true_positives": [],
-      "false_positives": [],
+      "false_positives": [
+        {
+          "candidate": "The allowlist lookup and cache write run before the dataset check, so transaction and span requests do unnecessary work and discard the result."
+        },
+        {
+          "candidate": "If error events without `client_sample_rate` have NULL `sample_weight`, `sum()` skips those events and undercounts them for allowlisted projects."
+        },
+        {
+          "candidate": "`_is_error_focused_query` uses a substring match that treats negated filters like `!event.type:error` and longer tokens beginning with `event.type:error` as positive error filters, incorrectly rewriting `count()` to `upsampled_count()`."
+        },
+        {
+          "candidate": "The blanket `except Exception: pass` silently swallows errors from malformed `error_sampling` contexts, making test results harder to diagnose."
+        }
+      ],
       "false_negatives": [
         {
           "golden_comment": "In _set_sample_rate_from_error_sampling(), the check `if client_sample_rate:` treats 0.0 as falsy, so a sample_rate of 0.0 is silently skipped and never set on normalized_data.",
@@ -50379,10 +50401,10 @@
         }
       ],
       "errors": [],
-      "total_candidates": 0,
+      "total_candidates": 4,
       "total_golden": 3,
       "tp": 0,
-      "fp": 0,
+      "fp": 4,
       "fn": 3,
       "errors_count": 0,
       "precision": 0.0,
@@ -52848,14 +52870,14 @@
           "golden_comment": "The cache key construction in `userPermDenialCacheKey` uses simple string concatenation with underscores, which can lead to ambiguous keys and collision risks when any component contains underscores or is empty. This could result in incorrect denial cache hits, affecting user permissions.",
           "severity": "Medium",
           "category": "data",
-          "matched_candidate": "Denial cache keys join the resource name and folder with an unescaped underscore, allowing distinct resources to share a key and causing incorrect denials until the cache entry expires.",
+          "matched_candidate": "Denial cache keys concatenate resource names and folders with an unescaped underscore, allowing distinct resources to share a key and incorrectly denying access for the same user and action until the TTL expires.",
           "confidence": 1.0,
-          "reasoning": "Both comments identify the same bug: joining denial cache key components with an unescaped underscore can make distinct inputs produce the same key, causing incorrect permission denials."
+          "reasoning": "Both identify the same bug: unescaped underscore delimiters let distinct inputs produce the same denial cache key, which can incorrectly deny access."
         }
       ],
       "false_positives": [
         {
-          "candidate": "The denial-cache test uses a cached permission that is already false, so it passes even if the denial entry is ignored."
+          "candidate": "The denial-cache test sets the underlying permission to false, so it passes even if the denial entry is ignored."
         }
       ],
       "false_negatives": [
@@ -55451,14 +55473,14 @@
           "golden_comment": "The code attempts to access integration.metadata[sender][login] without checking for the existence of the sender key. This causes a KeyError for integrations where the sender metadata was not set during creation",
           "severity": "High",
           "category": "bug",
-          "matched_candidate": "Direct access to integration.metadata['sender'] raises a KeyError during setup if the sender key is missing.",
+          "matched_candidate": "Directly indexing integration.metadata['sender'] raises a KeyError during setup if the metadata lacks a sender key.",
           "confidence": 0.99,
-          "reasoning": "Both comments identify the same bug: accessing the sender entry in integration.metadata without checking whether it exists raises a KeyError."
+          "reasoning": "Both comments identify the same unchecked access to sender metadata, which raises a KeyError when the sender key is missing."
         }
       ],
       "false_positives": [
         {
-          "candidate": "The GitHub setup flow advances without verifying the authenticated GitHub login when no Integration row exists, allowing unauthorized linking of an installation."
+          "candidate": "When no Integration row exists for a GitHub installation ID, the setup flow skips authenticated-user verification and can link an installation the user is not authorized to link."
         }
       ],
       "false_negatives": [
@@ -57471,14 +57493,14 @@
           "golden_comment": "Cleanup reference uses incorrect alias - should be 'idp-alias-' + i instead of 'alias'.",
           "severity": "Medium",
           "category": "bug",
-          "matched_candidate": "Cleanup uses the literal alias \"alias\" instead of each provider's \"idp-alias-\" + i, so all 20 created identity providers are left in place and each cleanup targets a nonexistent provider.",
+          "matched_candidate": "Cleanup uses the literal alias \"alias\" instead of each provider's generated alias, so it targets a nonexistent provider and leaves all 20 created identity providers behind.",
           "confidence": 1.0,
-          "reasoning": "Both identify the same bug: cleanup uses the literal alias 'alias' instead of the per-provider alias 'idp-alias-' + i."
+          "reasoning": "Both identify the same cleanup bug: it uses the literal alias \"alias\" instead of the generated alias for each identity provider."
         }
       ],
       "false_positives": [
         {
-          "candidate": "Removing an identity provider now always queries the delegate, even when the provider is already cached and the lookup was previously skipped."
+          "candidate": "Removing an identity provider unconditionally queries the delegate, even when the alias is cached and no lookup is needed."
         }
       ],
       "false_negatives": [
@@ -61395,9 +61417,9 @@
           "golden_comment": "The GetWebAssets function implements an incomplete double-checked locking pattern for caching web assets. The function first checks if the cache is populated using a read lock (RLock), and if the cache is empty, it acquires a write lock to populate it. However, it fails to re-check whether the cache was populated by another goroutine while waiting to acquire the write lock.",
           "severity": "Medium",
           "category": "concurrency",
-          "matched_candidate": "Callers that miss entryPointAssetsCache do not recheck it after acquiring the write lock, so queued callers redundantly recompute the assets and overwrite the cache on cold start.",
+          "matched_candidate": "Callers that miss entryPointAssetsCache do not recheck it after acquiring the write lock, so each queued caller redundantly recomputes the assets and overwrites the cache.",
           "confidence": 1.0,
-          "reasoning": "Both comments identify the missing cache recheck after acquiring the write lock, which lets waiting callers recompute assets even after another goroutine has populated the cache."
+          "reasoning": "Both identify the missing cache recheck after acquiring the write lock, which allows waiting callers to recompute assets even if another goroutine has already populated the cache."
         }
       ],
       "false_positives": [],
@@ -63604,14 +63626,14 @@
           "golden_comment": "The cleanup job ticker was changed from 10 minutes to 1 minute, which can lead to increased database load and contention due to more frequent execution of cleanup tasks. This change should be reviewed to ensure it aligns with performance expectations.",
           "severity": "Low",
           "category": "perf",
-          "matched_candidate": "Reducing the cleanup interval from 10 minutes to 1 minute increases database load without a rationale in the annotation changes.",
-          "confidence": 0.99,
-          "reasoning": "Both comments flag that shortening the cleanup interval from 10 minutes to 1 minute can increase database load. The candidate's omission of contention does not change the underlying concern."
+          "matched_candidate": "The cleanup interval was reduced from 10 minutes to 1 minute without explanation, increasing how often cleanup jobs run and adding database load.",
+          "confidence": 1.0,
+          "reasoning": "Both identify the reduction in the cleanup interval from 10 minutes to 1 minute and the resulting risk of increased database load."
         }
       ],
       "false_positives": [
         {
-          "candidate": "Building the SQL IN list with repeated fmt.Sprintf calls copies the growing string on each iteration, making construction quadratic in the batch size."
+          "candidate": "Building the SQL IN list with repeated fmt.Sprintf calls copies the growing string on each iteration, causing quadratic work in the batch size."
         }
       ],
       "false_negatives": [
@@ -66489,47 +66511,47 @@
           "golden_comment": "Inconsistency: using name instead of options.Kind for metrics recording differs from other methods.",
           "severity": "Medium",
           "category": "api",
-          "matched_candidate": "The success path passes name instead of options.Kind to recordStorageDuration, producing inconsistent kind labels.",
+          "matched_candidate": "The success path passes name instead of options.Kind as the kind label to recordStorageDuration.",
           "confidence": 1.0,
-          "reasoning": "Both comments identify the same metrics inconsistency: passing name instead of options.Kind when recording storage duration."
+          "reasoning": "Both comments identify the same metrics-label inconsistency: the success path uses name instead of options.Kind."
         }
       ],
       "false_positives": [
         {
-          "candidate": "The legacy Create goroutine inherits the request context, so the apiserver can cancel the legacy write before it runs. Detach the context before applying the timeout."
+          "candidate": "The legacy Create goroutine inherits the request context, so it can be canceled when the handler returns before the legacy write runs."
         },
         {
-          "candidate": "The legacy Update goroutine inherits the request context, so the apiserver can cancel the legacy update before it runs. Detach the context before applying the timeout."
+          "candidate": "The legacy Update goroutine inherits the request context, so it can be canceled when the handler returns before the legacy update runs."
         },
         {
-          "candidate": "The legacy Delete goroutine inherits the request context, so the apiserver can cancel the legacy delete before it runs. Detach the context before applying the timeout."
+          "candidate": "The legacy Delete goroutine inherits the request context, so it can be canceled when the handler returns before the legacy delete runs."
         },
         {
-          "candidate": "The legacy DeleteCollection goroutine inherits the request context, so the apiserver can cancel the legacy collection deletion before it runs. Detach the context before applying the timeout."
+          "candidate": "The legacy DeleteCollection goroutine inherits the request context, so it can be canceled when the handler returns before the legacy collection delete runs."
         },
         {
-          "candidate": "Delete returns on Storage NotFound errors instead of proceeding to legacy deletion, leaving objects that exist only in legacy storage undeleted."
+          "candidate": "Delete returns on Storage NotFound instead of proceeding to Legacy.Delete, leaving objects that exist only in legacy storage undeleted."
         },
         {
-          "candidate": "Legacy DeleteCollection uses recordStorageDuration instead of recordLegacyDuration, mixing legacy and storage timings."
+          "candidate": "Legacy DeleteCollection records its duration with recordStorageDuration instead of recordLegacyDuration, mixing storage and legacy timings."
         },
         {
-          "candidate": "Legacy Create errors are recorded as metrics but not logged."
+          "candidate": "Legacy Create errors are recorded in metrics but not logged."
         },
         {
-          "candidate": "Legacy Delete errors are recorded as metrics but not logged."
+          "candidate": "Legacy Update errors are recorded in metrics but not logged."
         },
         {
-          "candidate": "Legacy Update errors are recorded as metrics but not logged."
+          "candidate": "Legacy Delete errors are recorded in metrics but not logged."
         },
         {
-          "candidate": "Legacy DeleteCollection errors are recorded as metrics but not logged."
+          "candidate": "Legacy DeleteCollection errors are recorded in metrics but not logged."
         },
         {
-          "candidate": "The Create error test configures only a legacy mock expectation, but Storage is called first and has no matching expectation."
+          "candidate": "The Create error test configures an unreachable legacy expectation but omits the Storage error expectation, leaving the Storage mock call unmatched."
         },
         {
-          "candidate": "The Delete success test lacks a Legacy.Delete mock expectation, so the unexpected call in a goroutine can panic and crash the test binary."
+          "candidate": "The Delete success test omits the Legacy.Delete expectation, so the unexpected call in the goroutine can panic and crash the test binary."
         }
       ],
       "false_negatives": [
@@ -68969,7 +68991,7 @@
       "true_positives": [],
       "false_positives": [
         {
-          "candidate": "The code path used by useAllAlertRuleAbilities hardcodes isFederated to false instead of checking isFederatedRuleGroup(rule.group), causing federated Mimir rules to lose their immutability guard and become editable and removable."
+          "candidate": "The code path used by useAllAlertRuleAbilities hardcodes isFederated to false instead of checking isFederatedRuleGroup(rule.group), bypassing the immutability guard and allowing federated Mimir rules to be edited or removed."
         }
       ],
       "false_negatives": [
@@ -70685,10 +70707,13 @@
       "true_positives": [],
       "false_positives": [
         {
-          "candidate": "Shard-split queries interpolate each target up front, then interpolate it again for every shard group request; the test expects five calls for one target instead of verifying a single interpolation."
+          "candidate": "runSplitQuery redundantly interpolates each target for every shard group after runShardSplitQuery has already interpolated it up front."
         },
         {
-          "candidate": "Filtering out empty expressions before template interpolation lets queries such as `$selector` reach the splitter with an empty expression when the variable resolves to an empty string."
+          "candidate": "The test expects five interpolation calls for one target instead of verifying the intended single up-front call."
+        },
+        {
+          "candidate": "Filtering query expressions before interpolation lets expressions that resolve to an empty string reach the splitter."
         }
       ],
       "false_negatives": [
@@ -70699,10 +70724,10 @@
         }
       ],
       "errors": [],
-      "total_candidates": 2,
+      "total_candidates": 3,
       "total_golden": 1,
       "tp": 0,
-      "fp": 2,
+      "fp": 3,
       "fn": 1,
       "errors_count": 0,
       "precision": 0.0,
@@ -73879,23 +73904,18 @@
           "category": "concurrency",
           "matched_candidate": "The device count and insert are not atomic, so concurrent requests from new devices can exceed device_limit.",
           "confidence": 1.0,
-          "reasoning": "Both comments identify the same race condition: concurrent requests can pass the device count check before either inserts a device, allowing the limit to be exceeded."
-        },
-        {
-          "golden_comment": "The updateDevice function returns ErrDeviceLimitReached when rowsAffected == 0, but zero affected rows means the device doesn't exist or falls outside the time window, not that a limit was reached.",
-          "severity": "Low",
-          "category": "doc_defect",
-          "matched_candidate": "MySQL can report zero affected rows for an unchanged update, causing a known device to incorrectly receive ErrDeviceLimitReached when the limit has been reached.",
-          "confidence": 0.95,
-          "reasoning": "Both identify the same faulty inference: zero affected rows does not establish that the device limit was reached. The candidate gives a different reason an update can affect zero rows."
+          "reasoning": "Both identify the same race condition: concurrent requests can pass the device count check before any inserts occur, allowing the device limit to be exceeded."
         }
       ],
       "false_positives": [
         {
-          "candidate": "Synchronous device tagging adds a blocking database write to every anonymous authentication request and a blocking COUNT query when a device limit is configured."
+          "candidate": "Every anonymous authentication request blocks on a device-tagging database write and, when a device limit is configured, a COUNT query."
         },
         {
-          "candidate": "Tests do not cover a successful update to an already-known device when the device limit has been reached."
+          "candidate": "Tests cover rejection of new devices at the limit but do not verify that updateDevice succeeds for a known device when the limit has been reached."
+        },
+        {
+          "candidate": "MySQL can report zero affected rows for an unchanged update, causing a known device to incorrectly receive ErrDeviceLimitReached when the limit has been reached."
         }
       ],
       "false_negatives": [
@@ -73903,6 +73923,11 @@
           "golden_comment": "Anonymous authentication now fails entirely if anonDeviceService.TagDevice returns ErrDeviceLimitReached. Previously, device tagging was asynchronous and non-blocking. This change prevents anonymous users from authenticating when the device limit is reached.",
           "severity": "Medium",
           "category": "bug"
+        },
+        {
+          "golden_comment": "The updateDevice function returns ErrDeviceLimitReached when rowsAffected == 0, but zero affected rows means the device doesn't exist or falls outside the time window, not that a limit was reached.",
+          "severity": "Low",
+          "category": "doc_defect"
         },
         {
           "golden_comment": "Time window calculation inconsistency: Using device.UpdatedAt.UTC().Add(-anonymousDeviceExpiration) as the lower bound but device.UpdatedAt as the current time may not match the intended logic. Consider using time.Now().UTC() consistently.",
@@ -73918,12 +73943,12 @@
       "errors": [],
       "total_candidates": 4,
       "total_golden": 5,
-      "tp": 2,
-      "fp": 2,
-      "fn": 3,
+      "tp": 1,
+      "fp": 3,
+      "fn": 4,
       "errors_count": 0,
-      "precision": 0.5,
-      "recall": 0.4,
+      "precision": 0.25,
+      "recall": 0.2,
       "tool": "revix",
       "repo_name": "grafana__grafana__revix__PR79265__20261208",
       "pr_url": "https://github.com/code-review-benchmark/grafana__grafana__revix__PR79265__20261208/pull/1"
@@ -75964,7 +75989,7 @@
       "true_positives": [],
       "false_positives": [
         {
-          "candidate": "`set_locale` calls `I18n.fallbacks.ensure_loaded!` on every request, but `ensure_loaded!(locale)` is defined on `I18n.backend`, not on the receiver. This raises `NoMethodError` on every request."
+          "candidate": "`set_locale` calls `ensure_loaded!` on `I18n.fallbacks` instead of `I18n.backend`, where the method is defined, so every request raises `NoMethodError`."
         }
       ],
       "false_negatives": [
@@ -78261,9 +78286,9 @@
           "golden_comment": "The `TestLogger.FromContext` method returns a new `TestLogger` instance via `NewTestLogger()` instead of returning the receiver (f). This causes logs to be recorded on an un-referenced instance, leading to broken test assertions that expect logs to be recorded on the original logger.",
           "severity": "High",
           "category": "bug",
-          "matched_candidate": "FromContext creates a new TestLogger instead of sharing the original logger\u2019s records, so tests inspecting the original logger after LoggerMiddleware runs miss Info and Error calls.",
+          "matched_candidate": "FromContext returns a new TestLogger instead of sharing the original logger's records, so tests inspecting the original logger miss Info and Error calls made through LoggerMiddleware.",
           "confidence": 1.0,
-          "reasoning": "Both comments identify that FromContext creates a new TestLogger instead of returning the original, so log calls are recorded on a different instance and missed by assertions on the original."
+          "reasoning": "Both identify that FromContext creates a new TestLogger, so logs are recorded on a separate instance and assertions against the original logger miss them."
         }
       ],
       "false_positives": [],
@@ -82553,44 +82578,44 @@
           "golden_comment": "The EmbeddableHost model's before_validation callback calls self.host.sub! to strip http://, https://, and path segments, but if self.host is nil, this raises NoMethodError.",
           "severity": "Critical",
           "category": "bug",
-          "matched_candidate": "Omitting the host parameter causes the model to call sub! on nil, returning a 500 instead of a validation error.",
+          "matched_candidate": "A POST to /admin/embeddable_hosts without a host parameter calls sub! on nil and returns a 500 instead of a validation error.",
           "confidence": 1.0,
-          "reasoning": "Both comments identify the same bug: the callback calls `sub!` on a nil host, raising `NoMethodError` before validation can report the missing value."
+          "reasoning": "Both describe the same bug: the before_validation callback calls sub! on a nil host, raising NoMethodError before validation can report the missing value."
         },
         {
           "golden_comment": "The update and destroy methods in Admin::EmbeddableHostsController do not validate the existence of the EmbeddableHost record retrieved by ID. If EmbeddableHost.where(id: params[:id]).first returns nil (i.e., the host does not exist), attempting to call methods on the nil object (e.g., save_host or destroy) will result in a NoMethodError.",
           "severity": "Medium",
           "category": "bug",
-          "matched_candidate": "Updating an unknown embeddable host ID calls host= on nil, returning a 500 instead of a 404.",
+          "matched_candidate": "Updating an unknown embeddable host ID calls host= on nil and returns a 500 instead of a 404.",
           "confidence": 0.99,
-          "reasoning": "The candidate identifies the same missing-record bug in update: an unknown ID returns nil, and calling host= on nil raises a NoMethodError. It does not mention destroy, but the underlying issue is the same."
+          "reasoning": "Both identify the same missing-record check: updating a nonexistent host calls a method on nil, raising NoMethodError and returning a 500. The candidate covers update but does not mention destroy."
         },
         {
           "golden_comment": "Because this migration inserts embeddable_hosts rows with raw SQL, any existing embeddable_hosts values that include http:// or /https:// or path segments won\u2019t go through the EmbeddableHost model\u2019s normalization, so the new host lookup (which compares only the bare host) may fail for migrated data. Consider ensuring that migrated hosts are normalized to the same format as newly created EmbeddableHost records so existing embedding configurations keep working.",
           "severity": "High",
           "category": "data",
-          "matched_candidate": "The migration inserts legacy host values without stripping schemes or paths, so those values do not match uri.host and embedding stops working for them.",
+          "matched_candidate": "The migration inserts legacy URLs without normalizing them to hostnames, so record_for_host cannot match those rows against uri.host and embedding stops working for those hosts.",
           "confidence": 1.0,
-          "reasoning": "Both comments identify the same bug: the migration preserves schemes or paths in legacy host values, so those values fail to match the bare host used by the new lookup."
+          "reasoning": "Both identify the same bug: the migration stores legacy URLs without normalizing them to bare hostnames, so the hostname lookup can miss migrated rows and break embedding for those hosts."
         },
         {
           "golden_comment": "The migration accesses execute(...)[0]['id'] without checking if the query returned any rows, which causes a crash when no embed_category setting exists. This can lead to a broken feature when attempting to edit category/host relationships.",
           "severity": "High",
           "category": "bug",
-          "matched_candidate": "When embed_category is unset, the migration query returns no rows and indexing the first result raises NoMethodError, aborting the migration.",
+          "matched_candidate": "When embed_category is unset, the migration query returns no rows and indexing the missing row for its id raises NoMethodError.",
           "confidence": 1.0,
-          "reasoning": "Both comments identify the same bug: when embed_category is unset, the query returns no rows and accessing the first result without a check causes the migration to crash."
+          "reasoning": "Both comments identify the same unchecked access: when embed_category is unset, the query returns no rows and the migration crashes while trying to read the first row's id."
         }
       ],
       "false_positives": [
         {
-          "candidate": "Duplicate host rows are allowed, so record_for_host can select an arbitrary category when duplicates have different categories."
+          "candidate": "Duplicate host rows with different categories let record_for_host select an arbitrary row, making topic category assignment unpredictable."
         },
         {
-          "candidate": "The blank-host test passes because the topic is unsaved, not because the host is blank; expandable_first_post? no longer checks hosts."
+          "candidate": "The expandable_first_post? test no longer exercises the blank-host condition and passes only because the topic is unsaved."
         },
         {
-          "candidate": "The /fruits/:id mock ignores the requested ID and always returns the first fruit, so the color assertions check apple data instead of banana data."
+          "candidate": "The /fruits/:id mock ignores the requested ID and always returns the first fruit, so the color assertions check apple instead of banana."
         }
       ],
       "false_negatives": [
@@ -85804,50 +85829,54 @@
           "golden_comment": "In .topic-meta-data h5 a, the original code had color: scale-color($primary, $lightness: 30%) but was changed to dark-light-choose(scale-color($primary, $lightness: 70%), scale-color($secondary, $lightness: 30%)). The lightness for the light theme changed from 30% to 70%, which is a dramatic inversion",
           "severity": "Low",
           "category": "style",
-          "matched_candidate": "The author-link light-theme lightness changed from 30% to 70%, making the links nearly white on light backgrounds. Keep 30% in the light theme and apply the change only to the dark theme.",
+          "matched_candidate": "Author links use 70% lightness instead of 30% in the light theme, making them nearly white on light backgrounds.",
           "confidence": 1.0,
-          "reasoning": "Both comments identify the same light-theme regression: the author link\u2019s lightness adjustment changed from 30% to 70%."
+          "reasoning": "Both comments identify the same regression: the light-theme author link color uses a 70% lightness adjustment instead of the original 30%."
         },
         {
           "golden_comment": "This change for desktop/user.css changes $primary from 30% to 50% for the light theme; most other changes preserve the original $primary value and move the complement to $secondary for dark. Consider reviewing this (also applies to a similar .name change in the mobile variant).",
           "severity": "Low",
           "category": "speculative",
-          "matched_candidate": "The .name username's light-theme lightness changed from 30% to 50%, making the username lighter in the default theme. Restore 30%.",
+          "matched_candidate": "The .name username uses 50% lightness instead of 30% in the light theme, making it lighter than intended.",
           "confidence": 0.99,
-          "reasoning": "The candidate flags the same unintended light-theme change from 30% to 50% for the username. It omits the analogous mobile change but identifies the core issue."
+          "reasoning": "Both comments identify the same unintended change: the .name style uses 50% instead of 30% for $primary in the light theme. The candidate omits the mobile variant but captures the core issue."
         },
         {
           "golden_comment": "In topic-post.css the original code used $lightness: 70% but the replacement uses $lightness: 30% for the light theme. This makes the text significantly darker than intended.",
           "severity": "Low",
           "category": "bug",
-          "matched_candidate": "The custom message length hint's light-theme lightness changed from 70% to 30%, making the hint darker and higher contrast on light backgrounds. Restore 70%.",
+          "matched_candidate": "The custom message length hint uses 30% lightness instead of 70% in the light theme, making it too dark on light backgrounds.",
           "confidence": 1.0,
-          "reasoning": "Both identify the same light-theme regression: reducing lightness from 70% to 30% makes the hint text darker than intended."
+          "reasoning": "Both identify the same light-theme regression: changing lightness from 70% to 30% makes the text darker than intended."
         },
         {
           "golden_comment": "The light theme color for `.topic-meta-data h5 a` was changed from `scale-color($primary, $lightness: 30%)` to `scale-color($primary, $lightness: 70%)`, which may unintentionally reduce contrast and affect readability. This change should be reviewed to ensure it aligns with design intentions.",
           "severity": "Medium",
           "category": "bug",
-          "matched_candidate": "The author-link light-theme lightness changed from 30% to 70%, making the links nearly white on light backgrounds. Keep 30% in the light theme and apply the change only to the dark theme.",
-          "confidence": 0.99,
-          "reasoning": "Both comments flag the same light-theme change from 30% to 70% lightness and its potential to reduce author-link contrast. The candidate recommends a specific fix, but the underlying concern is the same."
+          "matched_candidate": "Author links use 70% lightness instead of 30% in the light theme, making them nearly white on light backgrounds.",
+          "confidence": 1.0,
+          "reasoning": "Both identify the same change from 30% to 70% lightness for author links in the light theme and flag the resulting loss of contrast."
         },
         {
           "golden_comment": "In mobile/user.scss line 497, the lightness value for dark themes should be inverted to 70% instead of being changed to 50%. This change may lead to unintended visual regressions in light themes.",
           "severity": "Medium",
           "category": "bug",
-          "matched_candidate": "The .name username's light-theme lightness changed from 30% to 50%, making the username lighter in the default theme. Restore 30%.",
-          "confidence": 0.96,
-          "reasoning": "Both flag the same regression: changing the username lightness to 50% alters its appearance in light themes. The candidate recommends restoring 30% for light themes but omits the golden comment's recommendation to use 70% for dark themes."
+          "matched_candidate": "The .name username uses 50% lightness instead of 30% in the light theme, making it lighter than intended.",
+          "confidence": 0.94,
+          "reasoning": "Both flag the same 50% lightness change: the candidate identifies the light-theme regression, while the golden comment also specifies the correct inverted value for dark themes (70%)."
         }
       ],
-      "false_positives": [],
+      "false_positives": [
+        {
+          "candidate": "The h3 heading uses 50% lightness instead of 20% in the light theme, making it lighter than intended."
+        }
+      ],
       "false_negatives": [],
       "errors": [],
       "total_candidates": 4,
       "total_golden": 5,
       "tp": 5,
-      "fp": 0,
+      "fp": 1,
       "fn": 0,
       "errors_count": 0,
       "precision": 1.25,
@@ -89716,25 +89745,25 @@
           "golden_comment": "In the next action, capping the next offset at user_count can produce an empty page (e.g., total equal to limit results in offset == total, showing 2/2 with no members). This can cause confusing UX on the last page.",
           "severity": "Medium",
           "category": "bug",
-          "matched_candidate": "The totalPages calculation overcounts by one when user_count is an exact multiple of limit, leaving Next enabled on the last page and allowing navigation to an empty page.",
-          "confidence": 0.98,
-          "reasoning": "Both identify the same pagination bug: when the user count is an exact multiple of the page size, Next can advance past the last populated page to an empty page. The candidate highlights the page count, while the golden comment highlights the resulting offset."
+          "matched_candidate": "totalPages is overcounted by one when user_count is an exact multiple of limit, leaving Next enabled on the last page and letting users navigate to an empty page.",
+          "confidence": 0.99,
+          "reasoning": "Both identify the same pagination bug: when the user count is an exact multiple of the page size, Next can take the user past the last populated page to an empty one."
         },
         {
           "golden_comment": "The `totalPages` calculation using `Math.floor(user_count / limit) + 1` produces an extra page when `user_count` is an exact multiple of `limit`, leading to incorrect pagination. For example, with 100 users and a limit of 50, it reports 3 pages instead of 2, allowing navigation to an empty page.",
           "severity": "Medium",
           "category": "bug",
-          "matched_candidate": "The totalPages calculation overcounts by one when user_count is an exact multiple of limit, leaving Next enabled on the last page and allowing navigation to an empty page.",
+          "matched_candidate": "totalPages is overcounted by one when user_count is an exact multiple of limit, leaving Next enabled on the last page and letting users navigate to an empty page.",
           "confidence": 1.0,
-          "reasoning": "Both identify the same off-by-one bug: when user_count is an exact multiple of limit, totalPages is one too high, allowing navigation to an empty page."
+          "reasoning": "Both identify the same off-by-one pagination bug: when user_count is exactly divisible by limit, totalPages is one too high, allowing navigation to an empty page."
         }
       ],
       "false_positives": [
         {
-          "candidate": "The group members endpoint passes negative limit or offset values to PostgreSQL without validation, causing an HTTP 500 response."
+          "candidate": "Negative limit or offset query parameters are passed to PostgreSQL without validation, causing the members endpoint to return HTTP 500."
         },
         {
-          "candidate": "After deleting the only member on the last page, removeMember reloads with the old offset because the offset clamp uses a stale user_count, leaving the user on an empty page."
+          "candidate": "Removing the only member on the last page reloads the list with a stale user_count and an out-of-range offset, leaving the user on an empty page."
         }
       ],
       "false_negatives": [
@@ -92260,37 +92289,41 @@
           "golden_comment": "BlockedEmail.should_block_email? method has side effects during a read operation - it updates statistics even when just checking if an email should be blocked. This could cause race conditions in concurrent environments and makes the method name misleading.",
           "severity": "Medium",
           "category": "concurrency",
-          "matched_candidate": "should_block? increments match_count and writes to the database during validation, so repeated valid? or save attempts inflate the count even when no signup is rejected.",
+          "matched_candidate": "`should_block?` increments `match_count` during validation, so repeated `valid?` or `save` attempts can inflate the count without an actual signup rejection.",
           "confidence": 0.99,
-          "reasoning": "Both identify the same side effect: checking whether an email should be blocked updates match statistics in the database. The candidate highlights inflated counts rather than race conditions, but the underlying issue is the same."
+          "reasoning": "Both identify the same side effect: checking whether an email should be blocked updates match statistics. The candidate highlights count inflation from repeated validation rather than the race-condition risk."
         },
         {
           "golden_comment": "The regex pattern @(#{domains}) in email_in_restriction_setting? method only matches domain suffixes, not full domains with proper boundary anchoring. An attacker can register evil.example.com to bypass a whitelist entry for example.com.",
           "severity": "Medium",
           "category": "bug",
-          "matched_candidate": "The whitelist domain pattern is not end-anchored, so it accepts domains that start with a whitelisted domain but are not on the whitelist.",
-          "confidence": 0.97,
-          "reasoning": "Both identify the same underlying bug: the whitelist regex does not require a full-domain match. The candidate describes a different bypass example, but points to the same missing boundary check."
+          "matched_candidate": "The domain blacklist regex lacks an end anchor, so it rejects legitimate domains that merely start with a blocked domain.",
+          "confidence": 0.92,
+          "reasoning": "Both identify the same missing domain-end boundary in the regex: it can match a configured domain without matching the full email domain. The candidate describes blacklist overblocking, while the golden comment describes whitelist bypass."
         },
         {
           "golden_comment": "The case-sensitive email lookup in `BlockedEmail.should_block?` creates a bypass risk, allowing 'User@Example.com' to bypass a block on 'user@example.com'. This can lead to unauthorized access to blocked users.",
           "severity": "Critical",
           "category": "security",
-          "matched_candidate": "The email blocklist compares unnormalized addresses case-sensitively, so case variants of blocked addresses are not recognized.",
+          "matched_candidate": "The email blocklist compares the raw signup address case-sensitively, so a capitalization change can evade an existing block.",
           "confidence": 1.0,
-          "reasoning": "Both identify the same bug: the case-sensitive blocklist lookup fails to match a blocked email address when its capitalization differs."
+          "reasoning": "Both identify the same bug: the email blocklist uses a case-sensitive comparison, so changing only the capitalization of an address can bypass an existing block."
         }
       ],
-      "false_positives": [],
+      "false_positives": [
+        {
+          "candidate": "The domain whitelist regex lacks an end anchor, so it accepts domains that merely start with an allowed domain."
+        }
+      ],
       "false_negatives": [],
       "errors": [],
-      "total_candidates": 4,
+      "total_candidates": 5,
       "total_golden": 3,
       "tp": 3,
-      "fp": 0,
+      "fp": 1,
       "fn": 0,
       "errors_count": 0,
-      "precision": 0.75,
+      "precision": 0.6,
       "recall": 1.0,
       "tool": "revix",
       "repo_name": "discourse__discourse-graphite__revix__PR3__20261208",
@@ -96528,17 +96561,17 @@
           "golden_comment": "The include_website_name method is missing the required ? suffix. Rails serializers expect include_ methods to end with ? for conditional attribute inclusion, a convention followed by other methods in this serializer. Without it, the website_name attribute may not be conditionally included as intended. Additionally, the '.' << website_host string concatenation should be replaced with '.' + website_host or '.#{website_host}' to avoid mutating string literals, which can lead to issues.",
           "severity": "Medium",
           "category": "api",
-          "matched_candidate": "The serializer hook is missing the trailing question mark required by ActiveModelSerializers, so the website presence guard never runs and website_name is serialized as null for users without a website.",
-          "confidence": 0.99,
-          "reasoning": "The candidate identifies the same missing `?` suffix on the serializer hook and explains its effect on conditional inclusion of `website_name`. It does not address the golden comment's secondary string-mutation concern."
+          "matched_candidate": "The serializer's include hook lacks the trailing question mark required by ActiveModelSerializers, so the website presence guard never runs and website_name is serialized as null for users without a website.",
+          "confidence": 0.98,
+          "reasoning": "The candidate identifies the same missing `?` suffix on the serializer hook and its effect on conditional inclusion of `website_name`. It does not address the separate string mutation concern."
         }
       ],
       "false_positives": [
         {
-          "candidate": "The sibling-subdomain branch lacks a test for the path-versus-host decision when the hosts have the same number of labels."
+          "candidate": "No test covers the path-versus-host decision for sibling subdomains with the same number of labels."
         },
         {
-          "candidate": "Case-sensitive host comparison treats hosts that differ only in capitalization as different, causing the website path to be dropped."
+          "candidate": "Case-sensitive host comparison sends URLs whose host differs only in capitalization to the fallback branch, which drops the path."
         }
       ],
       "false_negatives": [],
@@ -101348,25 +101381,25 @@
           "golden_comment": "The current origin validation using indexOf is insufficient and can be bypassed. An attacker could use a malicious domain like evil-discourseUrl.com to pass this check.",
           "severity": "Medium",
           "category": "security",
-          "matched_candidate": "app/assets/javascripts/embed.js:17 checks the message origin using a substring match against the full Discourse URL instead of exact origin equality, allowing untrusted origins to send iframe resize messages.",
+          "matched_candidate": "app/assets/javascripts/embed.js:17 uses a substring match against the full Discourse URL instead of exact origin equality, allowing untrusted origins to send messages that resize the iframe.",
           "confidence": 1.0,
-          "reasoning": "Both comments identify the same flaw: substring-based origin validation can accept an untrusted origin that an exact comparison would reject."
+          "reasoning": "Both comments identify the same bug: substring matching instead of exact origin comparison can allow an untrusted origin to pass validation. The candidate also describes the iframe-resize consequence."
         },
         {
           "golden_comment": "Calling `i.content.scrub` assumes that `i.content` is always populated. However, many RSS feeds do not provide a `content` field, leading to a potential nil pointer exception when `i.content` is nil. A fallback to `description` should be implemented to prevent crashes.",
           "severity": "High",
           "category": "bug",
-          "matched_candidate": "Feed items without a content element cause `i.content.scrub` to raise `NoMethodError`, aborting the poll before later items are processed.",
+          "matched_candidate": "Feed items without a content element have nil content, so calling i.content.scrub raises NoMethodError and prevents the poll from processing subsequent items.",
           "confidence": 1.0,
-          "reasoning": "Both identify the same bug: RSS items without a content field leave `i.content` nil, so calling `scrub` raises an error. The candidate need not suggest the same fix to match."
+          "reasoning": "Both comments identify the same bug: RSS items without content cause `i.content.scrub` to raise an exception. The candidate need not suggest the same fallback to match."
         }
       ],
       "false_positives": [
         {
-          "candidate": "`TopicEmbed.import_remote` is called without `created_at`, so imported Disqus threads may be dated at import time rather than retaining their original timestamps."
+          "candidate": "TopicEmbed.import_remote is called without created_at, so imported Disqus threads may be dated at import time rather than retaining their original timestamps."
         },
         {
-          "candidate": "The 60-second throttle is keyed by embed URL rather than by feed, allowing anonymous requests for distinct URLs to queue repeated full feed downloads and imports."
+          "candidate": "The 60-second throttle applies per embed URL rather than per feed, so anonymous requests for distinct URLs can queue repeated full feed downloads and imports."
         }
       ],
       "false_negatives": [
@@ -104240,17 +104273,17 @@
           "golden_comment": "The downsize method is defined twice. The second definition, which expects a single dimensions string parameter, overrides the first, which expected separate max_width and max_height parameters. This makes the original method unreachable and breaks existing code that calls it with separate width and height arguments.",
           "severity": "Medium",
           "category": "bug",
-          "matched_candidate": "The second `self.downsize` definition shadows the four-argument version, so existing calls bind the integer height to `opts` and raise `TypeError` at `opts[:allow_animation]`.",
-          "confidence": 0.99,
-          "reasoning": "Both comments identify that the second downsize definition overrides the first and breaks existing calls that pass width and height separately. The candidate adds a specific failure mechanism."
+          "matched_candidate": "The second `def self.downsize` replaces the four-argument version, so existing `downsize(from, to, w, h)` calls pass the integer height as `opts` and raise `TypeError` when accessing `opts[:allow_animation]`.",
+          "confidence": 1.0,
+          "reasoning": "Both comments identify the same bug: the second downsize definition overrides the original and breaks callers that pass width and height separately. The candidate adds the specific failure mode."
         },
         {
           "golden_comment": "Hardcoding maxSizeKB = 10 * 1024 ignores Discourse.SiteSettings['max_' + type + '_size_kb'], so the client-side limit can diverge from server-side and per-type settings (also applies to the 413 handler below).",
           "severity": "Low",
           "category": "bug",
-          "matched_candidate": "Non-image uploads are checked against a fixed 10 MB cap instead of their configured `max_<type>_size_kb` limit, even though only images are downsized on the server.",
+          "matched_candidate": "Non-image uploads are checked against a hardcoded 10 MB limit instead of their `max_<type>_size_kb` setting, even though only images are downsized on the server.",
           "confidence": 0.99,
-          "reasoning": "Both identify the hardcoded 10 MB client-side cap overriding the configured per-type upload limit. The candidate omits the 413 handler but captures the same underlying bug."
+          "reasoning": "Both identify that the hardcoded 10 MB limit bypasses the per-type upload size setting, allowing client and server limits to diverge. The candidate does not mention the 413 handler, but it captures the same underlying bug."
         }
       ],
       "false_positives": [
@@ -104258,10 +104291,10 @@
           "candidate": "No spec verifies that the auto-downsize loop reduces an oversized image below `max_image_size_kb`."
         },
         {
-          "candidate": "No spec covers the new dimensions signature of `OptimizedImage.downsize`."
+          "candidate": "No spec covers the new dimensions signature for `OptimizedImage.downsize`."
         },
         {
-          "candidate": "API URL downloads use a hardcoded 10 MB cap instead of `SiteSetting.max_image_size_kb`, so the administrator-configured limit no longer applies to remote fetches."
+          "candidate": "API URL downloads use a hardcoded 10 MB cap instead of `SiteSetting.max_image_size_kb`, so the administrator-configured limit no longer applies to remote image fetches."
         }
       ],
       "false_negatives": [
@@ -106667,13 +106700,13 @@
       "true_positives": [],
       "false_positives": [
         {
-          "candidate": "The unsubscribe action is excluded from ensure_logged_in, so signed-out requests reach current_user.id with a nil current_user, causing a NoMethodError and a 500 response."
+          "candidate": "The unsubscribe action bypasses ensure_logged_in, so signed-out requests call current_user.id on nil and return a 500 error."
         },
         {
-          "candidate": "The top-level topicUnsubscribe route looks for topic-unsubscribe.hbs rather than templates/topic/unsubscribe.hbs, leaving the page blank."
+          "candidate": "The top-level topicUnsubscribe route looks for topic-unsubscribe.hbs rather than templates/topic/unsubscribe.hbs, leaving the unsubscribe page blank."
         },
         {
-          "candidate": "The unsubscribe action changes the signed-in user's topic notification level through a GET request, which Rails does not check for CSRF tokens, allowing cross-site requests to trigger the change."
+          "candidate": "The unsubscribe GET endpoint changes the user's topic notification level without CSRF protection, allowing a cross-site request to change a signed-in user's settings."
         }
       ],
       "false_negatives": [
@@ -109697,31 +109730,31 @@
           "golden_comment": "logic: macOS-specific sed syntax with empty string after -i flag will fail on Linux systems",
           "severity": "Low",
           "category": "bug",
-          "matched_candidate": "The BSD-style sed -i invocation with an empty suffix fails on GNU sed, preventing the file update on Linux.",
+          "matched_candidate": "The BSD-style sed -i invocation with an empty suffix fails on GNU sed, preventing the update on Linux.",
           "confidence": 1.0,
-          "reasoning": "Both identify the same portability bug: the macOS/BSD sed -i syntax with a separate empty suffix fails on GNU sed on Linux."
+          "reasoning": "Both identify that BSD/macOS-style sed -i with an empty suffix fails on GNU sed, preventing the update on Linux."
         },
         {
           "golden_comment": "Throwing a generic Error for authentication failures results in a 500 response in tRPC. Instead, it should return a structured TRPCError with an appropriate code, such as FORBIDDEN, to accurately reflect the error type.",
           "severity": "High",
           "category": "api",
-          "matched_candidate": "Access-denied credentials throw a plain Error, which tRPC returns as INTERNAL_SERVER_ERROR instead of FORBIDDEN.",
+          "matched_candidate": "Access to an unauthorized credential throws a plain Error, returning INTERNAL_SERVER_ERROR instead of FORBIDDEN.",
           "confidence": 1.0,
-          "reasoning": "Both identify that throwing a plain Error for an authentication failure makes tRPC return an internal server error instead of an appropriate code such as FORBIDDEN."
+          "reasoning": "Both identify that throwing a plain Error for an authorization failure makes tRPC return a 500 INTERNAL_SERVER_ERROR instead of a structured FORBIDDEN error."
         }
       ],
       "false_positives": [
         {
-          "candidate": "Every availability fetch unnecessarily rewrites updatedAt for all selected calendars on the credential, even though the UI reads its cache timestamp from CalendarCache.updatedAt."
+          "candidate": "Every availability fetch unnecessarily rewrites updatedAt for all selected calendars on the credential, even though the UI reads CalendarCache.updatedAt."
         },
         {
-          "candidate": "The deleteCache mutation does not invalidate viewer.calendars.connectedCalendars, leaving the displayed cache timestamp and delete action stale until another refetch."
+          "candidate": "The deleteCache mutation does not invalidate viewer.calendars.connectedCalendars, leaving the cache timestamp and delete action stale until another refetch."
         },
         {
-          "candidate": "The cleanup function always exits with status 0, so callers cannot detect failures such as a missing tunnel URL or a rate limit."
+          "candidate": "cleanup exits with status 0 even when no tunnel URL is available or the rate limit is hit, so callers cannot detect failure."
         },
         {
-          "candidate": "The credentialId schema accepts fractional and negative numbers instead of requiring a positive integer. A fractional ID passed directly through tRPC reaches Prisma's Int lookup and returns INTERNAL_SERVER_ERROR instead of BAD_REQUEST."
+          "candidate": "The credentialId schema accepts fractional and negative numbers; a fractional ID causes Prisma to return a validation error that surfaces as INTERNAL_SERVER_ERROR instead of BAD_REQUEST."
         }
       ],
       "false_negatives": [
@@ -112103,20 +112136,20 @@
           "golden_comment": "Using === for dayjs object comparison will always return false as it compares object references, not values. Use .isSame() method instead: dayjs(date.start).add(utcOffset, 'minutes').isSame(dayjs(date.end).add(utcOffset, minutes))",
           "severity": "Medium",
           "category": "bug",
-          "matched_candidate": "Comparing the shifted start and end dayjs objects with `===` checks reference identity, so the zero-length override branch never runs when they represent the same time.",
+          "matched_candidate": "Comparing the shifted start and end Day.js objects with `===` checks object identity rather than time equality, so the zero-length override branch never runs.",
           "confidence": 1.0,
-          "reasoning": "Both comments identify the same bug: `===` compares the identities of distinct Day.js objects, so it returns false even when they represent the same time."
+          "reasoning": "Both identify that `===` compares Day.js object references rather than timestamp values, so equal start and end times are not recognized."
         }
       ],
       "false_positives": [
         {
-          "candidate": "Returning `true` for a slot inside a date override skips the busy-time check, allowing the slot to be offered even when the host already has a booking."
+          "candidate": "Returning `true` early for a slot inside a date override bypasses the busy-time check, allowing the slot to be offered even when the host already has a booking."
         },
         {
-          "candidate": "The working-hours `find` rejects a slot if any range on that weekday excludes it, even when another range contains it."
+          "candidate": "The working-hours check rejects a slot if any range on that weekday does not contain it, even when another range does."
         },
         {
-          "candidate": "The date-override `find` rejects a slot if any override on that date excludes it, even when another override covers it."
+          "candidate": "The date-override check rejects a slot if any override on that date does not cover it, even when another override does."
         }
       ],
       "false_negatives": [
@@ -114174,17 +114207,17 @@
           "golden_comment": "The deletion logic in scheduleSMSReminders.ts incorrectly deletes non-SMS workflow reminders (e.g., Email, WhatsApp) that have retryCount > 1. This occurs because the retryCount condition within the OR clause for deletion lacks a method: WorkflowMethods.SMS filter, causing it to apply to all reminder types instead of only SMS reminders, which is the intended scope of this function.",
           "severity": "High",
           "category": "bug",
-          "matched_candidate": "The `retryCount: { gt: 1 }` deletion branch lacks a `method` constraint, so the SMS job can delete reminders for other delivery methods.",
+          "matched_candidate": "The `retryCount > 1` branch of `deleteMany` has no method filter, so the SMS scheduling job can delete reminders that use other methods.",
           "confidence": 1.0,
-          "reasoning": "Both comments identify the same bug: the retryCount > 1 deletion branch lacks an SMS method filter, allowing the SMS job to delete non-SMS reminders."
+          "reasoning": "Both comments identify the missing SMS method filter in the retryCount > 1 deletion branch, which allows the job to delete non-SMS reminders."
         }
       ],
       "false_positives": [
         {
-          "candidate": "The reminder update is outside a try/catch, so if the reminder was deleted concurrently, Prisma throws and aborts the loop before the remaining reminders are scheduled."
+          "candidate": "The reminder update has no try/catch, so if the reminder is deleted before the update, Prisma throws and the remaining reminders in the batch are not scheduled."
         },
         {
-          "candidate": "The `retryCount: { gt: 1 }` deletion branch lacks a `scheduledDate` constraint, so it can delete future reminders that are still within the 7-day scheduling window."
+          "candidate": "The `retryCount > 1` branch of `deleteMany` has no scheduled-date filter, so it can delete future reminders that are still within the 7-day scheduling window."
         },
         {
           "candidate": "The code does not document whether deleting reminders after two failures is intentional."
@@ -116202,10 +116235,10 @@
       "true_positives": [],
       "false_positives": [
         {
-          "candidate": "Deleting the Caching test block without replacement leaves cachedAuthConditions and cachedFilterConditions without memoization test coverage."
+          "candidate": "Removing the Caching test block without replacement leaves memoization for cachedAuthConditions and cachedFilterConditions untested."
         },
         {
-          "candidate": "When no filters are set, the returned auth fragment leaves org/team OR expressions unparenthesized, so an appended AND condition can apply to only one OR branch and expose unintended rows."
+          "candidate": "When no filters are set, org and team auth fragments return unparenthesized OR expressions. Appending an AND condition can leave one OR branch unconstrained and expose rows that should be filtered out."
         }
       ],
       "false_negatives": [
@@ -121269,70 +121302,70 @@
           "golden_comment": "The parseRefreshTokenResponse function incorrectly sets refresh_token to the hardcoded string 'refresh_token' when it's missing from the OAuth refresh token response. This invalidates the token, breaking subsequent token refreshes and causing authentication failures.",
           "severity": "High",
           "category": "bug",
-          "matched_candidate": "When the provider omits refresh_token, credential sync replaces the existing refresh token with the literal string 'refresh_token', causing the next refresh to fail.",
+          "matched_candidate": "When the provider omits `refresh_token`, credential sync overwrites the existing refresh token with the literal string `'refresh_token'`, causing the next refresh to fail.",
           "confidence": 1.0,
-          "reasoning": "Both comments identify the same bug: when the provider omits refresh_token, the code stores the literal string 'refresh_token' instead of preserving the existing token, causing the next refresh to fail."
+          "reasoning": "Both identify the same bug: when the provider omits refresh_token, the code replaces the valid token with the literal string 'refresh_token', causing the next refresh to fail."
         },
         {
           "golden_comment": "The Zod schema in parseRefreshTokenResponse uses computed property keys [z.string().toString()] and [z.string().optional().toString()] in minimumTokenResponseSchema, which is invalid Zod syntax and will throw a runtime error.",
           "severity": "High",
           "category": "bug",
-          "matched_candidate": "Using z.string().toString() as a schema key requires a numeric property literally named '[object Object]', rejecting valid token responses without enforcing the intended expiration rule.",
-          "confidence": 0.98,
-          "reasoning": "Both comments identify the misuse of z.string().toString() as a computed Zod schema key. The candidate describes the resulting unintended key and validation failure rather than calling it invalid syntax."
+          "matched_candidate": "`z.string().toString()` makes the minimum schema require a numeric property literally named `[object Object]` instead of validating the expiry field, causing valid token responses to fail validation when credential sync is enabled.",
+          "confidence": 0.99,
+          "reasoning": "Both identify the same misuse of a Zod schema as a computed property key in the minimum token response schema. The candidate explains how that misuse produces an unintended key and causes validation to fail."
         },
         {
           "golden_comment": "parseRefreshTokenResponse returns a Zod safeParse result ({ success, data, error }), not the credential key object. Persisting that as key stores the wrapper instead of the token payload; we should store the parsed data or use schema parse.",
           "severity": "High",
           "category": "data",
-          "matched_candidate": "The credential key stores the safeParse result wrapper returned by parseRefreshTokenResponse instead of the parsed token data.",
+          "matched_candidate": "`parseRefreshTokenResponse` returns the `safeParse` wrapper, so the credential key stores `{ success, data }` instead of the parsed token data.",
           "confidence": 1.0,
-          "reasoning": "Both comments identify the same bug: the credential key stores the safeParse result wrapper instead of the parsed token data."
+          "reasoning": "Both identify the same bug: the credential key stores the Zod safeParse result wrapper rather than the parsed token payload."
         },
         {
           "golden_comment": "When APP_CREDENTIAL_SHARING_ENABLED and CALCOM_CREDENTIAL_SYNC_ENDPOINT are set, the refreshFunction helper returns the fetch Response, but several callers (for example GoogleCalendarService.refreshAccessToken expecting res.data, and HubspotCalendarService.refreshAccessToken expecting a HubspotToken) assume it returns the integration-specific token object. That mismatch will cause runtime errors in the sync-enabled path unless the return type or those call sites are adjusted.",
           "severity": "High",
           "category": "api",
-          "matched_candidate": "The credential sync branch returns a raw Fetch Response instead of the provider SDK response shape, causing the Google caller to throw when it tries to read access_token.",
+          "matched_candidate": "The sync branch returns a raw fetch `Response` instead of the provider SDK shape, leaving `res.data` undefined and causing the Google caller to throw when it reads `token.access_token`.",
           "confidence": 1.0,
-          "reasoning": "Both identify the same return-shape mismatch: the credential sync branch returns a raw Fetch Response, but the Google caller expects a provider-specific token response. Not mentioning HubSpot does not change the underlying issue."
+          "reasoning": "Both identify the same return-shape mismatch: the sync branch returns a raw fetch Response, but the Google caller expects a provider result with res.data. The candidate describes one affected caller, which is enough to match the underlying bug."
         },
         {
           "golden_comment": "When the sync endpoint path is used, res is a fetch Response and has no .data; res?.data will be undefined and token.access_token will throw at runtime. This relies on a consistent return shape from refreshOAuthTokens, which isn\u2019t guaranteed currently.",
           "severity": "High",
           "category": "bug",
-          "matched_candidate": "The credential sync branch returns a raw Fetch Response instead of the provider SDK response shape, causing the Google caller to throw when it tries to read access_token.",
+          "matched_candidate": "The sync branch returns a raw fetch `Response` instead of the provider SDK shape, leaving `res.data` undefined and causing the Google caller to throw when it reads `token.access_token`.",
           "confidence": 1.0,
-          "reasoning": "Both identify the same return-shape mismatch: the sync branch returns a Fetch Response without .data, leaving the token undefined and causing the access_token read to throw."
+          "reasoning": "Both comments identify the same return-shape mismatch: the sync branch returns a raw fetch Response without `.data`, so `token` is undefined and reading `token.access_token` throws."
         },
         {
           "golden_comment": "The `refreshOAuthTokens` function is passed `credentialId` instead of `userId`, which breaks the credential sync functionality by causing incorrect user lookups. This issue can lead to failures in syncing user credentials, impacting user experience.",
           "severity": "High",
           "category": "bug",
-          "matched_candidate": "The sync endpoint receives credentialId as calcomUserId instead of the credential owner's user ID.",
-          "confidence": 0.99,
-          "reasoning": "Both comments identify the same ID mix-up: credential sync uses the credential ID where it expects the credential owner's user ID, causing an incorrect user lookup."
+          "matched_candidate": "`credentialId` is passed as `userId`, so the sync endpoint receives the credential ID as `calcomUserId` instead of the owning user's ID.",
+          "confidence": 1.0,
+          "reasoning": "Both comments identify the same ID mix-up: credential sync receives the credential ID instead of the owning user's ID, causing an incorrect user lookup."
         },
         {
           "golden_comment": "The Salesforce integration checks `response.statusText` instead of `response.ok` when handling OAuth token refresh responses. This can lead to unreliable behavior, as a successful response may not be correctly identified, resulting in the use of stale credentials and potential authentication failures.",
           "severity": "High",
           "category": "bug",
-          "matched_candidate": "Checking response.statusText against 'OK' can reject successful responses because the HTTP reason phrase can be empty.",
+          "matched_candidate": "Checking `response.statusText` against `'OK'` can reject successful responses because the HTTP reason phrase may be empty.",
           "confidence": 1.0,
-          "reasoning": "Both identify the same bug: checking statusText instead of response.ok can cause a successful token refresh to be treated as a failure."
+          "reasoning": "Both identify that checking statusText for 'OK' can misclassify a successful token refresh because the HTTP reason phrase may be empty."
         },
         {
           "golden_comment": "The `appCredentialWebhookRequestBodySchema.parse` function can throw on invalid payloads, resulting in 500 Internal Server Errors instead of the expected 400 Bad Request responses. This can lead to confusion for clients and hinder proper error handling.",
           "severity": "Medium",
           "category": "api",
-          "matched_candidate": "Malformed request bodies trigger an uncaught ZodError, returning HTTP 500 instead of a client validation error.",
+          "matched_candidate": "Malformed request bodies trigger an uncaught `ZodError` from `.parse`, returning HTTP 500 instead of HTTP 400.",
           "confidence": 1.0,
-          "reasoning": "Both identify the same bug: invalid request bodies cause an uncaught Zod validation error and return HTTP 500 instead of HTTP 400."
+          "reasoning": "Both identify the same bug: schema parsing throws on invalid request bodies, and the uncaught error produces HTTP 500 instead of HTTP 400."
         }
       ],
       "false_positives": [
         {
-          "candidate": "Creating a Salesforce connection refreshes the token even when credential sync is disabled, adding an unnecessary provider call and credential write on every request."
+          "candidate": "Creating a connection always triggers a token refresh, adding a Salesforce login request and a credential write even when credential sync is disabled."
         }
       ],
       "false_negatives": [
@@ -124029,17 +124062,14 @@
           "golden_comment": "When immediateDelete is true, the deleteScheduledEmailReminder function cancels the SendGrid email but fails to delete the corresponding WorkflowReminder record from the database. This creates orphaned database entries and is inconsistent with the immediateDelete: false path, which marks the record as cancelled. The SendGrid DELETE API call is also omitted in this path.",
           "severity": "High",
           "category": "data",
-          "matched_candidate": "The immediateDelete path cancels the SendGrid batch without deleting or marking the WorkflowReminder row as cancelled, so handleNewBooking reschedules leave stale rows with scheduled=true and cancelled=null.",
+          "matched_candidate": "The immediateDelete path cancels the SendGrid batch but returns without deleting or marking the WorkflowReminder row as cancelled, leaving stale rows with scheduled=true and cancelled=null after handleNewBooking reschedules.",
           "confidence": 0.98,
-          "reasoning": "Both comments identify the same database cleanup bug: the immediateDelete path leaves the WorkflowReminder row neither deleted nor marked as cancelled. The candidate does not mention the omitted SendGrid DELETE call, but it captures the core issue."
+          "reasoning": "Both comments identify the same core bug: the immediateDelete path leaves the WorkflowReminder row in the database without marking it cancelled. The candidate omits the separate SendGrid DELETE API detail, but it still identifies the underlying database cleanup issue."
         }
       ],
       "false_positives": [
         {
-          "candidate": "A single SendGrid cancellation failure aborts the reminder loop before later reminders are processed and before pending Prisma deletions are awaited."
-        },
-        {
-          "candidate": "The reminder query has no ordering, so a reminder that consistently fails cancellation can repeatedly block the batch."
+          "candidate": "A SendGrid cancellation failure aborts the loop before the Prisma deletion promises are awaited, leaving later reminders unprocessed and their rows undeleted. Because the query has no ordering, a persistently failing reminder can block the batch on every run."
         }
       ],
       "false_negatives": [
@@ -124055,13 +124085,13 @@
         }
       ],
       "errors": [],
-      "total_candidates": 3,
+      "total_candidates": 2,
       "total_golden": 3,
       "tp": 1,
-      "fp": 2,
+      "fp": 1,
       "fn": 2,
       "errors_count": 0,
-      "precision": 0.3333333333333333,
+      "precision": 0.5,
       "recall": 0.3333333333333333,
       "tool": "revix",
       "repo_name": "cal_dot_com__cal.com__revix__PR7232__20261208",
@@ -127877,44 +127907,44 @@
           "golden_comment": "The addGuests.handler.ts blacklist check uses blacklistedGuestEmails.includes(guest) after lowercasing the blacklist but not the input guest emails, allowing attackers to bypass BLACKLISTED_GUEST_EMAILS restrictions by submitting emails with uppercase characters.",
           "severity": "High",
           "category": "security",
-          "matched_candidate": "Guest addresses are compared as-is against a lowercased blacklist, allowing addresses with different capitalization to bypass the check and receive email.",
+          "matched_candidate": "Incoming guest emails are not lowercased before comparison with the lowercased blacklist, so mixed-case variants of blocked addresses can be added and emailed.",
           "confidence": 1.0,
-          "reasoning": "Both comments identify the same bug: guest email addresses are not lowercased before comparison with the lowercased blacklist, so different capitalization can bypass the check."
+          "reasoning": "Both comments identify the same bug: guest emails are compared against a lowercased blacklist without first being lowercased, so mixed-case versions of blocked addresses can pass the check."
         },
         {
           "golden_comment": "The logic for checking team admin/owner permissions is incorrect. This condition uses AND (&&) which requires both isTeamAdmin AND isTeamOwner to be true, but it should use OR (||) since a user needs to be either an admin OR an owner to have permission.",
           "severity": "Critical",
           "category": "bug",
-          "matched_candidate": "The role checks use `&&` instead of `||`, so team admins who are not also owners are denied access.",
+          "matched_candidate": "The authorization check uses `&&` instead of `||`, rejecting team admins who are not also owners.",
           "confidence": 1.0,
-          "reasoning": "Both identify the same permission bug: `&&` requires both roles, while `||` allows either role to grant access."
+          "reasoning": "Both comments identify the same authorization bug: `&&` requires both roles, but `||` should allow either a team admin or a team owner."
         },
         {
           "golden_comment": "The sendAddGuestsEmails function in email-manager.ts passes the full calendarEvent.attendees array when determining which attendees receive AttendeeScheduledEmail vs AttendeeAddGuestsEmail, but checks if newGuests.includes(attendee.email) where newGuests is the input guests array.",
           "severity": "Medium",
           "category": "bug",
-          "matched_candidate": "Passing `guests` instead of `uniqueGuests` to the email logic causes existing attendees to receive the scheduled email instead of the guests-added email.",
-          "confidence": 0.98,
-          "reasoning": "Both identify that using the original guest list to classify attendees can treat existing attendees as new and send them the scheduled email instead of the guests-added email."
+          "matched_candidate": "Passing `guests` instead of `uniqueGuests` causes existing attendees submitted in the request to receive the scheduled email instead of the guests-added email.",
+          "confidence": 0.99,
+          "reasoning": "Both identify that using the raw input guests array to classify attendees can mislabel existing attendees as new, causing them to receive the scheduled email instead of the guests-added email."
         },
         {
           "golden_comment": "uniqueGuests filters out existing attendees and blacklisted emails but does not deduplicate duplicates within the input; createMany can insert duplicate attendee rows if the client submits repeated emails.",
           "severity": "Medium",
           "category": "bug",
-          "matched_candidate": "The server filters out addresses already on the booking but does not deduplicate addresses within `guests`, allowing duplicate attendee rows.",
+          "matched_candidate": "Server-side filtering does not remove duplicate email addresses within `guests`, allowing repeated addresses to create multiple attendee rows.",
           "confidence": 1.0,
-          "reasoning": "Both comments identify that repeated emails within the guest input are not deduplicated and can create duplicate attendee rows."
+          "reasoning": "Both comments identify the same bug: filtering does not deduplicate emails within the submitted guest list, so repeated emails can create duplicate attendee rows."
         }
       ],
       "false_positives": [
         {
-          "candidate": "Calendar attendee updates use the acting user's credentials instead of the booking organizer's, so guests are not added to the organizer's calendar when someone else makes the request."
+          "candidate": "Calendar attendee updates use the acting user's credentials instead of the booking organizer's, so guests added by an attendee or team admin do not appear on the organizer's calendar."
         },
         {
-          "candidate": "The uniqueness filter does not normalize guest addresses to lowercase, so addresses that differ only in capitalization can be treated as distinct."
+          "candidate": "The uniqueness filter does not normalize email casing, so differently cased versions of the same address may be treated as distinct guests."
         },
         {
-          "candidate": "`isInvalidEmail` is not reset after a successful submission, so a stale validation error reappears when the dialog is reopened."
+          "candidate": "`isInvalidEmail` is not cleared after a successful submission, so a stale validation error reappears when the dialog is reopened."
         }
       ],
       "false_negatives": [
@@ -131365,17 +131395,17 @@
           "golden_comment": "Because backupCodes are decrypted and mutated in memory before being written back, two concurrent login requests using the same backupCode could both pass this check and update, so a single backup code may effectively be accepted more than once if used concurrently, weakening the intended one-time-use semantics.",
           "severity": "High",
           "category": "concurrency",
-          "matched_candidate": "In packages/features/auth/lib/next-auth-options.ts:144\u2013156, backup code validation and removal are not atomic, so two concurrent sign-ins can both succeed using the same single-use code.",
+          "matched_candidate": "Backup code validation and consumption are not atomic, so concurrent sign-ins can both succeed with the same one-time backup code.",
           "confidence": 1.0,
-          "reasoning": "Both identify the same race condition: backup code validation and removal are not atomic, so concurrent sign-ins can both succeed with the same one-time code."
+          "reasoning": "Both comments identify the same race condition: validation and consumption are not atomic, so concurrent sign-ins can both accept the same one-time backup code."
         }
       ],
       "false_positives": [
         {
-          "candidate": "Dismissing the backup codes dialog with X or Escape skips onEnable, leaving 2FA enabled on the server while the settings toggle remains off and the backup codes are not shown again."
+          "candidate": "Dismissing the backup codes dialog with X or Escape skips onEnable, leaving 2FA enabled on the server while the settings toggle remains off and the backup codes are never shown again."
         },
         {
-          "candidate": "The handler checks backupCode for truthiness but not for string type before calling replaceAll, so a truthy non-string JSON value causes an unhandled TypeError and a 500 response instead of a 400 validation error."
+          "candidate": "The handler checks backupCode for truthiness but not for string type, so calling replaceAll on a truthy non-string value returns an unhandled 500 instead of a 400 validation error."
         }
       ],
       "false_negatives": [
@@ -135403,33 +135433,28 @@
           "golden_comment": "A null reference occurs in GoogleCalendarService.createEvent() and updateEvent() when mainHostDestinationCalendar is destructured from evt.destinationCalendar but evt.destinationCalendar is null or an empty array, causing mainHostDestinationCalendar to be undefined.",
           "severity": "High",
           "category": "bug",
-          "matched_candidate": "When destinationCalendar is null or empty, mainHostDestinationCalendar is undefined and accessing .integration throws during a Google Meet booking.",
+          "matched_candidate": "When `destinationCalendar` is null or empty, `mainHostDestinationCalendar` is undefined, so reading `.integration` throws during Google Meet booking.",
           "confidence": 0.99,
-          "reasoning": "Both identify the same bug: a null or empty destinationCalendar leaves mainHostDestinationCalendar undefined, and accessing its integration property throws."
-        },
-        {
-          "golden_comment": "Logic error: when externalCalendarId is provided, you're searching for a calendar where externalId === externalCalendarId, but this will always fail since you're looking for a calendar that matches itself. Should likely find by credentialId or use different logic.",
-          "severity": "High",
-          "category": "bug",
-          "matched_candidate": "The fallback in deleteEvent (line 317) also searches for a missing externalCalendarId instead of resolving the event's destination calendar.",
-          "confidence": 0.91,
-          "reasoning": "Both comments flag the same calendar lookup bug: the code uses externalCalendarId as the lookup key instead of resolving the event\u2019s destination calendar through another identifier or lookup path."
+          "reasoning": "Both describe the same null-reference bug: a null or empty destinationCalendar leaves mainHostDestinationCalendar undefined, so accessing it throws."
         },
         {
           "golden_comment": "Logic inversion in organization creation: The slug property is now conditionally set when IS_TEAM_BILLING_ENABLED is true, instead of when it's false as originally intended. This change, combined with requestedSlug still being set when IS_TEAM_BILLING_ENABLED is true, results in both properties being set when billing is enabled, and neither when disabled",
           "severity": "Medium",
           "category": "bug",
-          "matched_candidate": "The team billing condition is inverted: slug is set when IS_TEAM_BILLING_ENABLED is true instead of when it is false.",
+          "matched_candidate": "The `IS_TEAM_BILLING_ENABLED` condition is inverted: it includes `slug` when team billing is enabled instead of when it is disabled.",
           "confidence": 1.0,
-          "reasoning": "The candidate identifies the same inverted condition for setting slug. It omits the resulting interaction with requestedSlug, but that is a consequence of the same bug."
+          "reasoning": "The candidate identifies the same inverted condition for setting `slug`. It omits the resulting interaction with `requestedSlug`, but captures the underlying bug."
         }
       ],
       "false_positives": [
         {
-          "candidate": "When externalCalendarId is null or empty, the booking fallback searches for that missing ID instead of resolving the event's destination calendar, leaving selectedCalendar undefined."
+          "candidate": "When `externalCalendarId` is null or empty, the fallback compares calendar IDs against that missing value, leaving `selectedCalendar` undefined instead of using the event's destination calendar ID."
         },
         {
-          "candidate": "The loadUsers catch block in handleNewBooking.ts wraps the original Prisma error message in an HTTP 400 error, bypassing redaction and exposing internal database details to web and API clients."
+          "candidate": "`deleteEvent` (line 317) repeats the faulty fallback and fails to resolve the event's destination calendar when `externalCalendarId` is null or empty."
+        },
+        {
+          "candidate": "`loadUsers` in `handleNewBooking.ts:758\u2013759` wraps the original Prisma error message in an HTTP 400 error that bypasses redaction, exposing internal database details to both web and API clients."
         }
       ],
       "false_negatives": [
@@ -135437,6 +135462,11 @@
           "golden_comment": "The optional chaining on mainHostDestinationCalendar?.integration is redundant since you already check mainHostDestinationCalendar in the ternary condition.",
           "severity": "Low",
           "category": "style"
+        },
+        {
+          "golden_comment": "Logic error: when externalCalendarId is provided, you're searching for a calendar where externalId === externalCalendarId, but this will always fail since you're looking for a calendar that matches itself. Should likely find by credentialId or use different logic.",
+          "severity": "High",
+          "category": "bug"
         },
         {
           "golden_comment": "The Calendar interface now requires createEvent(event, credentialId), but some implementations (e.g., Lark/Office365) still declare createEvent(event) only\u2014this breaks the interface contract (also applies to other locations in the PR).",
@@ -135452,12 +135482,12 @@
       "errors": [],
       "total_candidates": 5,
       "total_golden": 6,
-      "tp": 3,
-      "fp": 2,
-      "fn": 3,
+      "tp": 2,
+      "fp": 3,
+      "fn": 4,
       "errors_count": 0,
-      "precision": 0.6,
-      "recall": 0.5,
+      "precision": 0.4,
+      "recall": 0.3333333333333333,
       "tool": "revix",
       "repo_name": "cal_dot_com__cal.com__revix__PR10967__20261208",
       "pr_url": "https://github.com/code-review-benchmark/cal_dot_com__cal.com__revix__PR10967__20261208/pull/1"
@@ -137503,29 +137533,29 @@
           "golden_comment": "Consider adding try-catch around the await to handle import failures gracefully",
           "severity": "Low",
           "category": "speculative",
-          "matched_candidate": "The async forEach callback's promise is ignored, so getCalendar failures bypass the surrounding try/catch and become unhandled rejections.",
-          "confidence": 0.9,
-          "reasoning": "Both flag that a rejection from the awaited import operation is not handled. The candidate explains why the surrounding try/catch misses it: forEach does not await the callback\u2019s promise."
+          "matched_candidate": "The async forEach callback is not awaited, so getCalendar rejections bypass the surrounding try/catch and become unhandled.",
+          "confidence": 0.89,
+          "reasoning": "Both identify an unhandled rejection from the awaited operation. The candidate explains why the outer try/catch misses it: forEach does not await the async callback."
         },
         {
           "golden_comment": "The code uses forEach with async callbacks, which causes asynchronous operations (e.g., calendar/video event deletions, payment refunds) to run concurrently without being awaited. This 'fire-and-forget' behavior leads to unhandled promise rejections, race conditions, and incomplete cleanup, as surrounding try-catch blocks cannot properly handle errors from these unawaited promises. Replace forEach with for...of loops or Promise.all() with map() to ensure proper sequential execution and error handling.",
           "severity": "Critical",
           "category": "concurrency",
-          "matched_candidate": "The async forEach callback's promise is ignored, so getCalendar failures bypass the surrounding try/catch and become unhandled rejections.",
+          "matched_candidate": "The async forEach callback is not awaited, so getCalendar rejections bypass the surrounding try/catch and become unhandled.",
           "confidence": 1.0,
-          "reasoning": "The candidate identifies the same bug: forEach ignores promises returned by async callbacks, so rejections bypass the surrounding try/catch. It cites getCalendar as a specific example of the broader issue."
+          "reasoning": "The candidate identifies the same bug: forEach does not await async callbacks, so rejections from getCalendar can bypass the surrounding try/catch. It cites one instance of the broader issue."
         }
       ],
       "false_positives": [],
       "false_negatives": [],
       "errors": [],
-      "total_candidates": 3,
+      "total_candidates": 2,
       "total_golden": 2,
       "tp": 2,
       "fp": 0,
       "fn": 0,
       "errors_count": 0,
-      "precision": 0.6666666666666666,
+      "precision": 1.0,
       "recall": 1.0,
       "tool": "revix",
       "repo_name": "cal_dot_com__cal.com__revix__PR8087__20261208",

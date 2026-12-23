@@ -21697,6 +21697,30 @@
         "pr_url": "https://github.com/code-review-benchmark/sentry__sentry-greptile__revix__PR1__20261208/pull/1",
         "review_comments": [
           {
+            "path": "src/sentry/api/paginator.py",
+            "line": 840,
+            "body": "**issue:** `self.key` is the `datetime` field here, so `math.floor(value)` receives a datetime and raises TypeError. Unlike DateTimePaginator, this override never converts the value to a numeric timestamp first. Any request with `optimized_pagination=true` that returns rows will fail with a 500 when build_cursor calls this key function. Convert the datetime to a timestamp (DateTimePaginator scales by `multiplier`) before floor/ceil.",
+            "created_at": "2026-12-18T22:56:02Z"
+          },
+          {
+            "path": "src/sentry/api/endpoints/organization_auditlogs.py",
+            "line": 71,
+            "body": "**issue:** organization_context.member is None when the requester has no membership, such as an org API token or a superuser outside the org. For those non-superuser requests, this line raises AttributeError. It runs on every audit log request, not only when optimized_pagination=true. Guard the membership check or compute it only inside the optimized branch.",
+            "created_at": "2026-12-18T22:56:02Z"
+          },
+          {
+            "path": "src/sentry/api/paginator.py",
+            "line": 880,
+            "body": "**issue:** With `?optimized_pagination=true` by a superuser or global-access member, a cursor such as `0:-1:0` makes `cursor.offset < 0` true. The code then slices `queryset[-1:stop]` (line 880). Django does not support negative slice indices, so this raises instead of returning a 4xx. The request becomes a 500. The same input is rejected with BadPaginationError by the sibling paginators (paginator.py:286-287). Validate the offset and raise BadPaginationError, or drop the negative-offset branch entirely.",
+            "created_at": "2026-12-18T22:56:02Z"
+          },
+          {
+            "path": "src/sentry/api/paginator.py",
+            "line": 182,
+            "body": "**issue:** A cursor with a negative offset, e.g. `0:-5:0`, is no longer rejected. Cursor.from_string parses `-5` as offset -5. The sibling paginators reject it with BadPaginationError (paginator.py:286-287 and 803-804). Here `max(0, offset)` silently turns it into offset 0, so the request returns a page as if the cursor were valid. The original offset -5 is still carried into build_cursor, so the next cursor is computed from -5 (for example `_build_next_values` does `offset + limit` on the unclamped value). Reject `offset < 0` with BadPaginationError, as the sibling paginators do.",
+            "created_at": "2026-12-18T22:56:02Z"
+          },
+          {
             "path": null,
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `8ab8814` now. The findings will appear on this pull request when the review finishes.",
@@ -33449,6 +33473,30 @@
         "repo_name": "sentry__sentry-greptile__revix__PR3__20261208",
         "pr_url": "https://github.com/code-review-benchmark/sentry__sentry-greptile__revix__PR3__20261208/pull/1",
         "review_comments": [
+          {
+            "path": "src/sentry/api/helpers/error_upsampling.py",
+            "line": 35,
+            "body": "**suggestion:** The allowlist lookup and cache.set run before the dataset check, so transactions and spans requests still pay for an options read and a cache write whose result they discard. Check _should_apply_sample_weight_transform first and skip the cache work for non-error datasets.",
+            "created_at": "2026-12-18T22:56:38Z"
+          },
+          {
+            "path": "src/sentry/search/events/datasets/discover.py",
+            "line": 1048,
+            "body": "**question:** If sample_weight is NULL for error events without client_sample_rate, sum() skips them and an allowlisted project undercounts toward 0. Should this use ifNull(sample_weight, 1) rather than relying on the schema guarantee?",
+            "created_at": "2026-12-18T22:56:38Z"
+          },
+          {
+            "path": "src/sentry/api/helpers/error_upsampling.py",
+            "line": 137,
+            "body": "**issue:** `_is_error_focused_query` decides whether a discover query is error-focused with a raw substring test, `\"event.type:error\" in query`. The substring also matches queries that exclude errors, such as `!event.type:error` (the negated filter, which selects non-error events), and longer tokens that merely start with `event.type:error`. For those inputs `_should_apply_sample_weight_transform` returns True, so `count()` is rewritten to `upsampled_count() as count` for a query that is not about error events, and the returned counts are wrong. The fix is to match the token as a whole term (for example a regex with a word boundary that rejects a preceding `!`, or parsing the query with the search parser) instead of a substring test.",
+            "created_at": "2026-12-18T22:56:38Z"
+          },
+          {
+            "path": "src/sentry/testutils/factories.py",
+            "line": 351,
+            "body": "**suggestion:** The blanket except Exception with pass hides malformed error_sampling contexts, so tests can fail or pass without a useful signal. Check the expected shape explicitly and let unexpected data raise.",
+            "created_at": "2026-12-18T22:56:38Z"
+          },
           {
             "path": null,
             "line": null,

@@ -1675,6 +1675,38 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "error-invalid-multivalued-size in the account-ui and admin-ui i18next bundles (account-ui messages_en.properties:188, admin-ui messages_en.properties:3138) uses MessageFormat syntax ({0}, {2,choice,...}) instead of i18next {{n}} placeholders, so users see the literal placeholders and choice pattern",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Lithuanian totpStep1 (account messages_lt.properties:101) and loginTotpStep1 (login messages_lt.properties:71) were replaced with Italian text instead of a Lithuanian translation",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "totpStep1 in the Simplified Chinese bundle (messages_zh_CN.properties:112) uses Traditional Chinese characters, apparently copied from zh_TW",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Anchor check in VerifyMessageProperties uses replaceFirst, which removes the first textual occurrence of the English tag rather than the tag at the matcher's position, so removal is wrong when identical tags repeat",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The 'Didn't find anchor tag' error message in VerifyMessageProperties omits the key and file, so failures cannot be traced",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/keycloak/keycloak/pull/37634": {
@@ -3184,6 +3216,44 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "In AccessTokenContext, the fourth requireNonNull checks grantType again instead of rawTokenId. A null rawTokenId therefore passes validation, and encodeTokenId can produce IDs like 'onrtac:null'.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The OAuth2GrantTypeFactory.getShortcut javadoc says the shortcut is roughly 3 letters, but the decoder requires exactly 2 characters. Grants that follow the javadoc produce token IDs that cannot be decoded.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "DefaultTokenContextEncoderProviderFactory.postInit does not check that grant shortcuts are non-null and exactly 2 characters. A null shortcut causes an NPE in ConcurrentHashMap.put.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The isAccessTokenId matcher in AssertEvents uses the wrong substring offset, substring(3, 5) instead of substring(4, 6), so it never extracts the grant shortcut correctly.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The isAccessTokenId matcher's condition is inverted: it returns false when the shortcut matches, so it accepts any grant. This makes token-ID assertions in expectCodeToToken, expectRefresh, the device-code path and the CIBA path vacuous.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "testIncorrectGrantType passes only because of an incidental NullPointerException. sessionFactory is null since postInit is never called, and catching RuntimeException swallows the NPE. The test should catch IllegalArgumentException specifically and provide a stub session factory.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/keycloak/keycloak/pull/38446": {
@@ -4500,6 +4570,26 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "getCredentials in BackwardsCompatibilityUserStorage rebuilds the recovery-codes model via createFromValues, discarding the stored credential's id, so the authenticator cannot remove the stored credential by id once all codes are used",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "RecoveryAuthnCodeInputLoginBean calls unchecked Optional.get() on the credential lookup and on getNextRecoveryAuthnCode(), throwing NoSuchElementException when no credential exists or all codes are consumed while rendering the login form",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "supportsCredentialType in BackwardsCompatibilityUserStorage calls credentialType.equals(...) on the parameter, causing an NPE if credentialType is null; use RecoveryAuthnCodesCredentialModel.TYPE.equals(credentialType) instead",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/keycloak/keycloak/pull/36882": {
@@ -5248,6 +5338,14 @@
       },
       {
         "text": "Docs CAUTION block in advanced-configuration.adoc claims the Keycloak Operator fails when the preview feature rolling-updates is disabled, but the Operator never checks for it",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "gitar-v3": [
+      {
+        "text": "Gating rolling-update commands and operator behavior behind the 'rolling-updates' preview feature flag could cause upgrade workflows to fail when deployments omit the flag",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -6638,6 +6736,26 @@
       },
       {
         "text": "Policy cleanup lambdas in AbstractPermissionTest (createUserPolicy/createClientPolicy) call findByName(name).getId() without a null check, causing an NPE if the policy was already removed.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "gitar-v3": [
+      {
+        "text": "canMapRoles, canMapCompositeRoles and canMapClientScopeRoles in ClientPermissionsV2 only evaluate FGAP permissions and lack the root.hasOneAdminRole(AdminRoles.MANAGE_CLIENTS) shortcut that canManage(client) and V1 have, so manage-clients admins are denied client role mapping without an explicit FGAP permission",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "In ClientPermissionsV2.hasPermission fallback, getResourceTypeResource may return null (e.g., Clients type resource not yet created), which is passed to findByResource and later dereferenced via resource.getScopes(), causing an NPE (HTTP 500) instead of returning false",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "testViewAllClients asserts clients().create(null) returns 403, but a null body makes the result depend on deserialization/validation order and doesn't verify that a valid client creation is denied with only VIEW scope; should use a valid ClientRepresentation",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -8117,6 +8235,20 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "canManage() in GroupPermissionsV2 calls hasPermission(null, VIEW, MANAGE), so an admin granted only VIEW scope on all groups passes manage checks (e.g., creating top-level groups), causing privilege escalation; it should check MANAGE only",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "getGroupIdsWithViewPermission passes the internal resource id (groupResource.getId()) to hasPermission, but group resources are named by group id, so the per-group lookup misses and falls back to the all-groups permission; it also returns resource ids that don't match group ids in user search/count filters. It should use groupResource.getName() in both places",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/keycloak/keycloak/pull/40940": {
@@ -9129,6 +9261,26 @@
       },
       {
         "text": "The three getSubGroupsStream overloads in GroupAdapter still dereference modelSupplier.get() without a null guard. The same concurrent-invalidation race still causes a NullPointerException on subgroup listing paths instead of an empty result.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "gitar-v3": [
+      {
+        "text": "The three getSubGroupsStream overloads in GroupAdapter still dereference modelSupplier.get() without a null check. A concurrent group delete can make the supplier return null, which throws a NullPointerException; only getSubGroupsCount() was guarded.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "In the GroupTest concurrency test, the background reader thread is never kept or joined before asserting on caughtExceptions. Exceptions from in-flight requests after deletedAll is set can be missed, so the test can pass vacuously.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "In the GroupTest concurrency test, deletedAll is not set in a finally block. If any remove() call throws, the reader thread loops forever and the test hangs.",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -10251,6 +10403,20 @@
       },
       {
         "text": "isConditionalPasskeysEnabled(user) returns true whenever realm passkeys are enabled without checking that the user actually has a webauthn/passwordless credential, offering passkey UI to users without such credentials",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "gitar-v3": [
+      {
+        "text": "UsernameForm.authenticate calls isConditionalPasskeysEnabled() with no arguments, but the only declaration in UsernamePasswordForm requires a UserModel parameter, causing a compile error (should pass context.getUser())",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Passkey webauthn form is not set up on initial login when no user is identified: the new helper requires user != null, so fillContextForm is never called, breaking conditional passkey UI on first login and contradicting existing tests",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -11529,6 +11695,32 @@
       },
       {
         "text": "An explicit --flusher-processes 0 is treated as unset because of 'max_processes or len(...)', silently falling back to one process per shard.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "gitar-v3": [
+      {
+        "text": "isinstance(process, multiprocessing.Process) check is False for SpawnProcess objects from mp_context.Process, so kill() is never called on hung processes and a replacement is started while the old one keeps flushing the same shards; the same check in join() prevents terminate()",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Negative max_processes is not validated (only defaulted when falsy), yielding negative num_processes, an empty process_to_shards_map, and a KeyError when shards are appended",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "wait_produce metric uses tag name 'shards' while sibling metrics produce and segment_size_bytes use 'shard', splitting the dimension across dashboards",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Added time.sleep(0.1) in test_basic is a no-op because time.sleep is monkeypatched, leaving the test timing-dependent on join()",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -13776,6 +13968,62 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "validate_timestamp/validate_age in browser_reporting_collector.py use truthiness checks on initial_data.get(), so age: 0 or timestamp: 0 bypasses the age/timestamp mutual-exclusivity check",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "No validate() method enforcing that exactly one of age or timestamp is present",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Zipping error_ids positionally with nodestore.backend.get_multi values misaligns IDs with event data and silently truncates when nodes are missing or reordered",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Error timestamps from nodestore (seconds) are compared to rrweb event timestamps (milliseconds), so all errors are emitted before the breadcrumbs and chronological interleaving is broken",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Full error_events list is bound into on_results for every paginated page, duplicating all replay errors in each page's Seer request regardless of the page's time range",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "With use-table-widget-visualization flag enabled, TableWidgetVisualization receives hardcoded empty columns/tableData instead of result.data and result.meta, always rendering an empty table",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Flagged TableWidgetVisualization ignores the loading state instead of using TableWidgetVisualization.LoadingPlaceholder",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "useTraceItemAttributeKeys migration to useQuery dropped staleTime: 0, refetchOnWindowFocus: false and retry: false, causing default retries on failed requests and refetches on window focus",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Mapping isLoading to isFetching in useTraceItemAttributeKeys causes consumers to flash a loading state during background refetches",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/ai-code-review-evaluation/sentry-greptile/pull/1": {
@@ -15415,6 +15663,38 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "OptimizedCursorPaginator (and the modified BasePaginator for is_prev cursors) slices the queryset with a client-controlled negative cursor offset. Django QuerySets reject negative indexing, so a crafted cursor causes an unhandled 500 error. Offsets should be clamped to >= 0 or negative offsets rejected.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "OptimizedCursorPaginator breaks on the datetime ordering key. get_item_key calls math.floor/math.ceil on a datetime object (TypeError), and value_from_cursor returns a raw integer that is compared against a DateTimeField. It should reuse DateTimePaginator's epoch<->datetime conversion.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "In organization_auditlogs, organization_context.member.has_global_access is dereferenced without a None check, even when optimized_pagination is not requested. This raises AttributeError for non-superusers with no member and breaks the default path too.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The extra-row trim check compares len(results) against offset + limit + extra instead of the actual slice size limit + extra. As a result the extra row is not dropped when offset != 0, or the wrong row may be dropped.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "enable_advanced_features=True is passed directly to self.paginate() instead of via paginator_kwargs. This causes a TypeError or the feature is silently never enabled.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/grafana/grafana/pull/97529": {
@@ -16484,6 +16764,20 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "BuildIndex in bleve.go no longer holds the cacheMu lock, so concurrent getOrCreateIndex calls for the same NamespacedResource can both run bleve.New on the same directory, causing failures or conflicts. The later write to b.cache also overwrites the earlier index without closing it, leaking handles.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "When s.Init(ctx) fails, NewResourceServer returns the error without calling cancel(). This leaks the cancellable background context and any watcher/broadcaster goroutines started in Init.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/getsentry/sentry/pull/80168": {
@@ -17420,6 +17714,20 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "MetricAlertDetectorHandler subclasses abstract StatefulDetectorHandler with only `pass`, leaving get_dedupe_value, get_group_key_values, and build_occurrence_and_event_data unimplemented, so instantiating it via detector.detector_handler raises TypeError (previously evaluate returned [])",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "In TestEvaluateGroupKeyValue.test_dedupe the expected occurrence is built with group key 'val1' while the DetectorEvaluationResult and evaluated call use 'group_key', causing a potential mismatch if the occurrence fingerprint depends on group_key",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/getsentry/sentry/pull/80528": {
@@ -18150,6 +18458,14 @@
       },
       {
         "text": "Redundant second query re-fetches MonitorCheckIn rows by id that were already retrieved when building previous_checkins",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "gitar-v3": [
+      {
+        "text": "get_monitor_environment_context copies the monitor config and replaces schedule_type with its display value, but the returned dict uses monitor_environment.monitor.config instead of the local copy. The display transformation is dead code, and the event context gets the raw schedule_type. The fix is to return the local `config`.",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -19048,6 +19364,20 @@
       },
       {
         "text": "ExampleIntegration.sync_status_outbound override does not accept the new assignment_source kwarg declared in the updated abstract method",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "gitar-v3": [
+      {
+        "text": "`queued: datetime = timezone.now()` default in AssignmentSource is evaluated once at import time, so all instances share a stale timestamp; should use field(default_factory=timezone.now)",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "AssignmentSource.to_dict leaves `queued` as a datetime, which breaks or degrades JSON serialization of the Celery task kwargs (assignment_source_dict), and from_dict never parses it back into a datetime",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -20333,6 +20663,62 @@
       },
       {
         "text": "Each worker emits a per-item queue_depth gauge in its finally block, flooding metrics with high-frequency series instead of sampling at poll cadence.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "gitar-v3": [
+      {
+        "text": "get_committable_offsets stops at the first integer offset missing from all_offsets. Kafka offsets can be non-contiguous (transaction markers, compacted topics), so commits stall permanently and all_offsets/outstanding grow without bound.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "_commit_loop invokes the Arroyo Commit callback from a background daemon thread instead of the consumer thread. This can race with StreamProcessor's commit handling and with rebalances.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "close() stops the commit thread before draining the queues, and workers exit with items still queued. In-flight work is dropped, no final commit runs, and messages are reprocessed after a rebalance or restart.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "join(timeout) ignores its timeout parameter.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "SimpleQueueProcessingStrategy close()/terminate() shut down the FixedQueuePool shared by the factory. After a rebalance, new strategies submit into dead queues, the ShutDown error is swallowed, and offsets are marked complete, so messages are silently dropped.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Work queues are created without maxsize, so they are unbounded. This contradicts the documented backpressure and lets memory grow without limit when workers lag.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Error-handling test asserts the partition was not committed, but complete_offset is called in a finally block, so failed items become committable. The test passes only because the commit loop has not fired within the 0.2s sleep.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Offset commit test waits on commit_event, which the first commit sets. A partial commit below 104 can therefore trigger it, and the == 104 assertion fails intermittently.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Test asserting queue depth total_items > 0 is racy because workers drain the queues concurrently and get_stats() may report 0 items.",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -22278,6 +22664,50 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "organization_context.member may be None for non-member requests (e.g., API tokens or staff), causing AttributeError on .has_global_access in the audit-log endpoint; guard with a member is not None check",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "enable_advanced_features=True is passed directly to self.paginate() as an unknown kwarg instead of via paginator_kwargs, so it either raises TypeError or is silently ignored",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "BasePaginator does not clamp a negative offset for is_prev cursors, so queryset[negative:stop] raises an error and returns a 500 across all BasePaginator subclasses",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "OptimizedCursorPaginator passes a negative cursor offset straight into the queryset slice when enable_advanced_features is set, causing an error and a 500; the len(results) check also uses the raw negative offset, and the code comment claiming the ORM handles negative slicing is wrong",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "OptimizedCursorPaginator get_item_key applies math.floor/ceil to datetime objects (TypeError), and value_from_cursor returns the raw integer instead of a datetime, breaking pagination for the audit-log endpoint ordered by -datetime",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "max_segment_spans limit is no longer enforced: the flush-time check and segment_span_count_exceeded metric were removed, while add-buffer.lua hardcodes eviction at 1000, so the configured value is ignored",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Unconditional val[\"end_timestamp_precise\"] indexing in process_batch raises KeyError when the field is missing, failing the whole batch instead of handling the single malformed span",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/ai-code-review-evaluation/sentry-greptile/pull/3": {
@@ -24006,6 +24436,50 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "Upsampling eligibility is cached for 60s and invalidate_upsampling_cache has no callers, so allowlist changes stay stale for up to a minute",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Cache key built from Python's hash(tuple(project_ids)) can collide for different project sets; use a deterministic key such as joined sorted IDs",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Shared eligibility cache makes endpoint tests that mock different allowlists for the same org/projects order-dependent; clear the cache in tests",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "_get_event_stats checks upsampling eligibility against the outer dataset instead of scoped_dataset, so the sample_weight transform can be applied to a dataset without sample_weight",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Substring check for 'event.type:error' in the query misclassifies negated (!event.type:error), compound (OR) and quoted queries, applying upsampled_count to non-error events",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Rewriting count() to 'upsampled_count() as count' changes the result column name, breaking downstream logic keyed on 'count()' (multi-axis keys, -count() orderby for top events, alias transforms)",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "upsampled_count uses toInt64(sum(sample_weight)), which skips NULL/missing sample_weight rows and returns NULL when all are missing; coalesce missing weights to 1",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/grafana/grafana/pull/103633": {
@@ -25165,6 +25639,26 @@
       },
       {
         "text": "permissionCacheUsage metric miscounts. A permDenialCache hit is counted as cache=true though no permission map was consulted, while a cached-permissions deny that falls through to the DB is counted as a cache miss.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "gitar-v3": [
+      {
+        "text": "Denial cache test is vacuous: the permCache entry for dashboards:uid:dash1 is set to false and the fake store has no permissions, so Check would deny even without the denial-cache lookup; set the entry to true so only the denial cache can produce the deny",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Denial cache key joins action, name and parent with unescaped '_' delimiters, so (name,parent) pairs containing underscores can collide (e.g. ('a_b','c') vs ('a','b_c')), causing a cached denial to wrongly deny another resource",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Denial cache key reuses the '.perm_' prefix shared with the permission cache instead of a distinct prefix",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -26427,6 +26921,26 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "Accessing integration.metadata[\"sender\"][\"login\"] raises KeyError (HTTP 500) when existing Integration metadata lacks sender/login, since build_integration only sets sender conditionally; should use .get() chaining and fail closed via error()",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "safe_urlopen call for the OAuth token exchange is outside the try block, so timeouts or connection errors to GitHub's token endpoint cause an unhandled 500 instead of the intended error() response",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Authorize URL query params (client_id, state, redirect_uri) are concatenated via f-string without URL-encoding, so reserved characters in redirect_uri can corrupt the authorize request; should use urlencode",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/keycloak/keycloak/pull/32918": {
@@ -27313,6 +27827,20 @@
       },
       {
         "text": "Login cache invalidation in update() evaluates getLoginPredicate() on the organization-aware wrapper from getById(), whose isEnabled() is computed dynamically against OrganizationProvider rather than from stored state",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "gitar-v3": [
+      {
+        "text": "Test cleanup in OrganizationCacheTest removes an IDP with the hardcoded alias \"alias\" instead of the created IDP alias (\"idp-alias-\" + i / idpRep.getAlias()). The created IDPs idp-alias-0..20, including idp-alias-20, are never removed and leak into later tests.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "InfinispanIdentityProviderStorageProvider.remove() fetches storedIdp unconditionally, and it may be null for an unknown alias. storedIdp is then passed to registerIDPInvalidation and registerIDPLoginInvalidation, which dereference it, causing an NPE instead of returning false.",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -28247,6 +28775,26 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "enableSqlExpressions computes an inverted flag check (!IsEnabledGlobally(FlagSqlExpressions)) but returns false on both branches, making the flag lookup dead logic with a misleading variable",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "enableSqlExpressions dereferences h.features, which can panic if features is nil, despite having no effect on the result",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Disabling SQL expression execution could disrupt existing dashboards and alerts that depend on SQL queries",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/grafana/grafana/pull/90939": {
@@ -28845,6 +29393,20 @@
       },
       {
         "text": "GetWebAssets holds the exclusive entryPointAssetsCacheMu write lock across the whole manifest load: file I/O, JSON decode, and a potential unbounded CDN HTTP request via http.DefaultClient.Do. Every concurrent caller blocks behind the slowest reader, and a hung read or fetch stalls all asset lookups.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "gitar-v3": [
+      {
+        "text": "entryPointAssetsCache is assigned unconditionally even when manifest loading fails (err != nil, result nil), wiping a previously valid cache on transient failures; should only assign when err == nil",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "No double-check of entryPointAssetsCache after acquiring the write lock, so concurrent callers that saw a nil cache each redundantly re-read and parse the manifest",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -30134,6 +30696,32 @@
       },
       {
         "text": "Cleanup service ticker interval in cleanup.go reduced from 10 minutes to 1 minute, running all cleanup jobs (temp files, token/secret expiry, annotations) 10x more often and increasing background DB load without justification; revert, or use a dedicated ticker for annotations",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "gitar-v3": [
+      {
+        "text": "Cleanup ticker in pkg/services/cleanup/cleanup.go was changed from 10 minutes to 1 minute (a leftover debug change). All cleanup jobs now run 10x more often and can back up given the 9-minute timeout, which increases DB load and lock contention. The 10-minute interval should be restored.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Leftover debug logs in xorm_store.go log at Error level on every cleanup batch, dumping the full ids slice and the SQL condition even when no error occurred. This happens in the by-time path, the by-count path, and CleanOrphanedAnnotationTags. It floods error logs and can trigger alerting.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The SQLite inline ID list is built by repeatedly reformatting the accumulated string with fmt.Sprintf, which is O(n^2) in time and allocations for large batches. It should use strings.Builder with strconv instead.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The SQLite inline-ID branch is selected using the configured AnnotationCleanupJobBatchSize > 999 rather than the actual len(ids). It also ignores the bind-parameter limits of other databases.",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -32084,6 +32672,62 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "Async legacy write goroutines in Create, Update, Delete and DeleteCollection derive their timeout context from the cancelable request ctx, so legacy writes can be aborted once the handler returns; they should use context.WithoutCancel(ctx)",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Errors from async legacy write calls are never logged, only recorded as a metric",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Storage.Create failure (and the same case in Update) calls recordLegacyDuration instead of recordStorageDuration, attributing unified storage failures to legacy metrics",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Delete calls klog.NewContext(ctx, d.Log) with the base logger instead of the enriched log, dropping the name, kind and method values",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Successful Delete calls recordStorageDuration with name instead of options.Kind, mislabeling the metric and creating unbounded label cardinality",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Legacy Update passes raw objInfo instead of wrapping the unified-store result in updateWrapper, so UpdatedObject is re-evaluated against legacy state and the stores may diverge or fail preconditions",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "DeleteCollection async legacy goroutine uses recordStorageDuration instead of recordLegacyDuration, attributing legacy latency/errors to unified storage metrics",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The 'error when creating object in the unified store fails' test registers the failing Create expectation via setupLegacyFn instead of setupStorageFn; it only passes because the legacy and storage mocks share the same *mock.Mock",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Mode 3 tests never synchronize with or assert the async legacy writes (no AssertExpectations), and Delete/DeleteCollection success cases register no legacy expectations, risking nondeterministic panics and leaving async behavior unverified",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/grafana/grafana/pull/106778": {
@@ -33681,6 +34325,32 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "Pause menu item in AlertRuleMenu is still gated on rulerRuleType.grafana.rule(rulerRule), but the list view passes only promRule, so rulerRule is undefined. The Pause item never appears even when canPause is true via the Grafana prom ability, making the prom pause ability dead.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "useAllAlertRuleAbilities now delegates to useAllRulerRuleAbilities, where isFederated is hardcoded to false instead of using isFederatedRuleGroup(rule.group). As a result, federated Mimir rule groups in legacy CombinedRule views are treated as editable and deletable.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "In RuleActionsButtons.V2, the silence drawer is gated on rulerRuleType.grafana.alertingRule(rule), which is false when only promRule is passed. Clicking 'Silence notifications' (enabled via prom-rule abilities) therefore does nothing.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "GrafanaRuleListItem inside rules.map in FilterView is missing the key={key} prop, which was dropped when replacing GrafanaRuleLoader. This causes React key warnings and unstable reconciliation.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/grafana/grafana/pull/107534": {
@@ -34506,6 +35176,14 @@
       },
       {
         "text": "New 'Interpolates queries before execution' tests in querySplitting.test.ts and shardQuerySplitting.test.ts expect $__auto to become 5m only because the mocked templateSrv.replace substitutes it unconditionally. Production defers $__auto interpolation to the backend, so the tests assert behavior the code does not deliver.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "gitar-v3": [
+      {
+        "text": "Applying template variables before Loki query splitting changes which queries are executed and could produce incorrect split requests for some variable-expanded expressions",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -35987,6 +36665,26 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "CreateOrUpdateDevice counts devices and inserts in separate non-transactional DB sessions, so concurrent requests from new devices can all pass the count < deviceLimit check and exceed the configured anonymous device limit; the check and insert should be atomic",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "updateDevice returns ErrDeviceLimitReached whenever RowsAffected()==0, which falsely rejects already-registered devices (e.g. MySQL without clientFoundRows reports 0 rows when no values change) and treats a stored device whose updated_at falls outside the time window computed from the incoming UpdatedAt as new",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "TagDevice now runs synchronously on the anonymous authentication path with the request ctx and no bounded timeout or panic recovery (previously handled by a goroutine), so a slow DB stalls authentication and a panic in tagging is no longer recovered",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/9": {
@@ -36848,6 +37546,26 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "Fallback locales (site default, :en) are only loaded via I18n.fallbacks.ensure_loaded! in the controller's set_locale, so in jobs, mailers, rake tasks, or the console, translate lookups hit unloaded fallback locales and return 'translation missing'",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Fallback list [locale, SiteSetting.default_locale.to_sym, :en].uniq.compact does not coerce locale to a symbol, so a String locale is not deduplicated against :en and does not match symbol entries in @loaded_locales",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "SiteSetting.default_locale.to_sym raises NoMethodError if default_locale is nil",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/grafana/grafana/pull/76186": {
@@ -37658,6 +38376,20 @@
       },
       {
         "text": "Missing tests pinning ContextualLoggerMiddleware behavior, even though logRequest now depends entirely on it running earlier in the chain to supply pluginId/endpoint/dsName/uname fields",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "gitar-v3": [
+      {
+        "text": "TestLogger.FromContext returns a new TestLogger instead of the receiver, so Info calls from LoggerMiddleware.logRequest (via m.logger.FromContext(ctx).Info) are recorded on a throwaway instance. Tests asserting on InfoLogs.Calls/Message/Ctx will fail or pass vacuously.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "ContextualLoggerMiddleware's QueryData, CallResource, CheckHealth and CollectMetrics dereference req.PluginContext without nil-checking req, causing a nil pointer panic on nil requests (unlike LoggerMiddleware, which guards against nil).",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -40241,6 +40973,74 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "EmbeddableHost before_validation calls self.host.sub! without a nil check, raising NoMethodError (500) when host is nil instead of producing a validation error",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "EmbeddableHost host lookup lowercases only the column, not the input uri.host, so URLs or referers with uppercase letters never match",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "EmbeddableHost host lookup ignores ports: validation allows host:port, but uri.host never includes the port, so hosts stored with a port can never match",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Admin EmbeddableHostsController update/destroy use where(id:).first, which returns nil for an unknown id, causing a NoMethodError 500 instead of a 404",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Migration crashes with NoMethodError on nil['id'] when the embed_category setting is unset or matches no category, so the uncategorized fallback is never reached",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Migration interpolates host values from the embeddable_hosts setting directly into INSERT SQL without quoting or escaping, so a single quote breaks the migration or enables SQL injection",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Migration does not strip whitespace or \\r from hosts split on newlines before inserting them",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Store plural *_ids hydration leaves undefined entries in the array for ids missing from the root collection",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Store plural *_ids hydration has an unreachable '|| []' fallback because map always returns an array, and it does not guard non-array values",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Embeddable host component destroyRecord() has no catch handler, so a failed delete gives no user feedback while the row stays in the list",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Store test requests fruit 2 but asserts fruit 1's colors; it passes only because the pretender /fruits/:id mock ignores the id",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/7": {
@@ -41650,6 +42450,32 @@
       },
       {
         "text": "Missed conversion in common/base/_topic-list.scss:115: `.topic-list.categories .category .badge-notification` still uses a bare `scale-color($primary, $lightness: 50%)` without dark-light-choose, so it renders the light-branch value in dark mode.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "gitar-v3": [
+      {
+        "text": "Embedded post username in desktop/topic-post.scss: light-theme lightness changed from 30% to 70% and dark set to $secondary 30%, inverting the mapping. This makes light-theme usernames much lighter. Should be $primary 30% / $secondary 70%.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "In mobile/modal.scss, .custom-message-length has its light/dark lightness swapped. It uses $primary 30% for light and $secondary 70% for dark, which makes light-theme text much darker than the original 70%. Should be $primary 70% / $secondary 30%.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "In mobile/topic-post.scss, the mobile topic-map h3 lightness changed from 20% to 50%/50%, altering the light-theme color. It is also inconsistent with desktop's 20%/80% for the same h3. Should be $primary 20% / $secondary 80%.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "In desktop/user.scss, the group member .name light-theme lightness changed from 30% to 50%/50% without justification. Should be $primary 30% / $secondary 70%.",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -43791,6 +44617,32 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "totalPages uses Math.floor(user_count / limit) + 1, which counts one page too many when user_count is an exact multiple of limit. showingLast is then false on the real last page, and next shows an empty page. Use Math.ceil instead.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "group.users.delete(user_id) passes a raw integer to a has_many :through association that expects records. It can raise or fail to remove the group_users row, so remove_member does not reliably remove the member.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The members endpoint takes limit and offset from params without bounds or sign validation. This allows unbounded queries that fetch all members, and negative values cause database errors (500).",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The remove_member automatic-group spec uses xhr :put instead of xhr :delete, so it does not match the route's DELETE method.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/3": {
@@ -45095,6 +45947,44 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "should_block? performs non-atomic read-modify-write on match_count, causing lost updates under concurrent requests",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "should_block? runs on every validation, so repeated valid? calls inflate match_count stats",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "should_block? email lookup is case-sensitive, allowing 'Bad@spam.com' to bypass a block on 'bad@spam.com'",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "rejectedEmails: Em.A([]) is defined on the controller prototype, so all instances share one array and rejected emails persist even after the server-side block is lifted",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Any server error under errors.email (e.g., uniqueness or domain restriction) adds the email to rejectedEmails, marking it as permanently invalid client-side for the session",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Duplicate emails are pushed into rejectedEmails on each failed signup attempt",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/5": {
@@ -46178,6 +47068,26 @@
       },
       {
         "text": "The new `order` mixin writes the same value to modern `order` (0-based, default 0) and to legacy `-webkit-box-ordinal-group`/`-moz-box-ordinal-group` (1-based, default 1), so legacy ordering diverges from modern ordering.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "gitar-v3": [
+      {
+        "text": "align-items mixin passes $alignment verbatim to -webkit-box-align and -ms-flex-align, which require start/end instead of flex-start/flex-end, producing invalid declarations in legacy engines",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "align-items mixin emits -ms-align-items, which is not a real CSS property",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "order mixin passes 0-based $val directly to 1-based -webkit-box-ordinal-group and -moz-box-ordinal-group, which reject 0/negative values, causing invalid or inconsistent ordering in legacy engines",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -47270,6 +48180,32 @@
       },
       {
         "text": "Spec does not cover the equal-label-count (sibling-subdomain) elsif branch of website_name",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "gitar-v3": [
+      {
+        "text": "include_website_name lacks the trailing '?', so ActiveModel::Serializers never calls it; website_name is always serialized, even as nil when website is blank",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "website_name is not listed in untrusted_attributes and not gated by scope.restrict_user_fields?, so it leaks the website host (and the full path on same-domain sites) for TL0 users viewed anonymously, even though website is hidden",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Sibling-subdomain check compares only the host minus its first label, so unrelated hosts sharing a multi-part public suffix (e.g. forum.co.uk vs evil.co.uk) are treated as the same site and website_name includes the full URL path; a public-suffix-aware or registrable-domain comparison is needed",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "\".\" << website_host mutates a string literal in place, which raises FrozenError under frozen string literals; use non-mutating concatenation (\".\" + website_host)",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -50155,6 +51091,92 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "postMessage origin check in embed.js uses substring match (discourseUrl.indexOf(e.origin) === -1) instead of exact equality, allowing foreign windows to send discourse-resize messages and control iframe height",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "EmbedController enqueues a :retrieve_topic job instead of calling TopicRetriever.retrieve as the spec expects, causing the spec to fail",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "discourse_expires_in 1.minute caches the loading page, delaying visibility of the retrieved topic",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Poll feed job calls i.content.scrub, which raises NoMethodError for RSS items without a content element and aborts import of all remaining items; should fall back to description and guard each import",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Poll feed job uses Kernel#open on SiteSetting.feed_polling_url, allowing command injection if the value starts with '|', with no timeout and never closing the IO",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "TopicEmbed URL validation uses ^ line anchor (allowing multiline bypass), and the URL is interpolated unescaped into an <a href> in a raw_html post, enabling XSS",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Post#cook returns raw content verbatim for raw_html posts; unescaped feed content is rendered with raw post.cooked, enabling stored XSS",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "TopicEmbed.import dereferences a nil post when the embed's post was deleted (PostRevisor.new(nil).revise!), aborting the feed poll",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "absolutize_urls treats protocol-relative URLs (//cdn.example.com) as relative paths, producing broken URLs like http://host/cdn.example.com/x.png",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "absolutize_urls omits the port for 80/443 regardless of scheme (e.g. https://host:80 loses its port); should compare against uri.default_port",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "TopicEmbed uses open(url).read via Kernel#open with no timeout and without closing the handle, risking stalled workers and file descriptor leaks",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Invalid ERB closing tag '<%- end if %>' in embed/best.html.erb is a Ruby syntax error, breaking rendering whenever an existing topic is found",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "request.referer is interpolated into a JS string in embed layout with only HTML escaping (not JS escaping), and the full referer URL is used as postMessage targetOrigin instead of a bare origin",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Controller spec mocks TopicView.new to return nil, so the best template raises NoMethodError on @topic_view.posts and the response success assertion fails",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/1": {
@@ -51836,6 +52858,32 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "Duplicate self.downsize definition in OptimizedImage: the second (from, to, dimensions, opts) overrides the (from, to, max_width, max_height, opts) signature, so the emoji resize job calling OptimizedImage.downsize(path, path, 100, 100, opts) raises ArgumentError",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Upload downsize loop in uploads_controller ignores downsize's false return on conversion failure and relies on stale tempfile.size instead of File.size(tempfile.path), causing needless attempts and a stale size passed to Upload.create_for",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Client-side upload size limit hardcoded to 10MB for all types, so attachments bypass max_attachment_size_kb and images are capped at 10MB even when max_image_size_kb is larger",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "FileHelper.download limit for API URL uploads hardcoded to 10MB regardless of upload type or settings, so attachments over max_attachment_size_kb are not capped and valid downloads above 10MB are rejected",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/2": {
@@ -53394,6 +54442,32 @@
       },
       {
         "text": "List-Unsubscribe header in message_builder.rb header_args still uses user_preferences_url instead of the new per-topic unsubscribe_url",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "gitar-v3": [
+      {
+        "text": "TopicUser.find_by in the unsubscribe action returns nil when the user has no TopicUser row for the topic, so calling tu.notification_level raises NoMethodError and the email unsubscribe link returns a 500",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The unsubscribe action changes notification_level on a GET request, so link prefetchers, email scanners, or cross-site requests (CSRF) can change a logged-in user's settings",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The unsubscribe action toggles notification level, so reloading the page flips the user between regular and muted instead of unsubscribing idempotently",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The unsubscribe action never requires a logged-in user or runs a guardian/permission check before modifying the TopicUser record",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -55082,6 +56156,32 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "updateManyByCredentialId(this.credential.id, {}) passes empty data to Prisma updateMany, so SelectedCalendar.updatedAt is never bumped; pass explicit updatedAt: new Date() or remove the dead call",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "deleteCache handler throws plain Error when credential is missing or not owned by user, surfacing as 500 instead of TRPCError NOT_FOUND/FORBIDDEN",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "deleteCacheMutation in CredentialActionsDropdown does not invalidate viewer.calendars.connectedCalendars, leaving stale 'last updated' status and delete action visible after cache deletion",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Adding updatedAt column to CalendarCache via database migration could disrupt deployments if migration compatibility issues arise",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/calcom/cal.com/pull/8330": {
@@ -56652,6 +57752,56 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "Date override start/end times shifted by the organizer-to-invitee UTC offset are reduced to hour()*60+minute() within a single day (packages/lib/slots.ts). When the shift crosses midnight, endTime can be smaller than startTime or land on the wrong day, producing empty or incorrect availability.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "In the working-hours check, `end` is computed from slotStartTime instead of slotEndTime. As a result, slots that start inside working hours but run past the end are accepted as available.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Dayjs objects are compared with ===, which checks object identity and is always false. Zero-length (all-day unavailable) date overrides are therefore never rejected; .isSame() should be used.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "When a slot lies inside a date override, the function returns true early and skips the busy.every(...) check. Slots that overlap existing bookings or calendar events on override days are reported available, allowing double-booking.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Override date matching mixes timezones. The override start is shifted by the negated organizer offset and formatted in server-local time, then compared to the UTC-formatted slot date, which gives wrong date matches for non-UTC organizers.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Override matching uses `find` and returns true on the first non-containing override for the day. With multiple overrides on the same day, a slot inside a later override is wrongly rejected.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The override end boundary check uses slotStartTime.isAfter(override end) instead of slotEndTime. A slot that starts inside the override but ends after it is accepted.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The working-hours check uses workingHours.find and rejects a slot if it falls outside any single working-hour block for the weekday. For hosts with split blocks (e.g., 9-12 and 13-17), valid slots are wrongly rejected; a slot should be rejected only when it fits in none of the blocks.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/calcom/cal.com/pull/14943": {
@@ -57585,6 +58735,20 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "In scheduleSMSReminders, the delete query's `retryCount > 1` OR branch has no SMS method or unscheduled filter. The SMS cron therefore deletes any WorkflowReminder (EMAIL/WHATSAPP, scheduled or not) whose retryCount exceeds 1.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The prisma.workflowReminder.update that increments retryCount inside the catch block is not wrapped in its own try/catch. If it throws (a DB error or a concurrently deleted reminder), the rest of the reminder batch is skipped. The update should also use the atomic `{ increment: 1 }`.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/calcom/cal.com/pull/22345": {
@@ -58420,6 +59584,20 @@
       },
       {
         "text": "Raw SQL conditions interpolate JS arrays directly as single parameters (e.g. \"teamId\" = ANY(${teamIds}), \"userId\" = ANY(${uniqueUserIds}), \"userId\" = ANY(${userIdsFromTeam})), relying on unverified array parameterization behavior in Prisma.sql",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "gitar-v3": [
+      {
+        "text": "eventTypeId filter emits `(\"eventTypeId\" = X) OR (\"eventParentId\" = X)` without outer parentheses, so when concatenated with other predicates AND binds tighter than OR and the filter can leak other bookings",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "InsightsBookingServicePublicOptions makes teamId optional for all scopes, so team scope without teamId compiles, fails Zod validation, sets options to null, and silently returns no data (1=0) instead of a type error; should use a discriminated union requiring teamId for team scope",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -61355,6 +62533,86 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "Zod minimumTokenResponseSchema in parseRefreshTokenResponse uses computed keys [z.string().toString()] that evaluate to literal \"[object Object]\", so every real token response fails validation when credential sync is enabled",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "parseRefreshTokenResponse injects literal placeholder string \"refresh_token\" when response lacks refresh_token, which callers spreading tokenResponse.data can persist over the real refresh token",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Webhook secret in app-credential endpoint compared with non-constant-time !==, vulnerable to timing attacks",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Webhook secret check passes when CALCOM_WEBHOOK_SECRET is unset and header is absent (undefined matches undefined); should reject if secret env var not configured",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "appCredentialWebhookRequestBodySchema.parse(req.body) throws on malformed body, producing unhandled 500 instead of 400",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "JSON.parse(symmetricDecrypt(...)) in webhook throws on bad ciphertext or wrong key, producing unhandled 500 instead of 400",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Google calendar refresh writes the whole Zod SafeParse result ({success, data}) from parseRefreshTokenResponse to prisma.credential.key, corrupting stored credentials",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Google calendar refresh reads res?.data off a raw fetch Response when credential sync is enabled, so token.access_token throws",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Salesforce getClient POSTs to token endpoint on every client construction with no expiry check",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Salesforce token refresh bypasses refreshOAuthTokens, so credential syncing is never used for Salesforce",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Salesforce Connection uses stale credentialKey.access_token instead of the newly refreshed token",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Salesforce response check uses statusText !== \"OK\", which is unreliable under HTTP/2 (empty statusText); should use !response.ok",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Webex refresh validates sync response with strict webexRefreshedTokenSchema requiring refresh_token fields, so sync responses with only access token and expiry are rejected",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/calcom/cal.com/pull/7232": {
@@ -63123,6 +64381,32 @@
       },
       {
         "text": "verificationCode state in WorkflowStepContainer is not cleared when the user edits the phone number, so a stale verification code survives phone number changes",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "gitar-v3": [
+      {
+        "text": "In scheduleEmailReminders cron, the entire cancellation loop and lazy prisma.workflowReminder.delete promises are in a single try block, so one failed SendGrid client.request aborts the batch: later reminders are not cancelled (emails still go out), queued DB deletes are never awaited, and the failing row is re-fetched every cron run, blocking the queue",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "remindersToCancel query in scheduleEmailReminders lacks method: EMAIL and referenceId not-null filters, so SMS reminders marked cancelled are sent to SendGrid as email batch cancels and rows with null referenceId send batch_id: null, which fails",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "deleteScheduledEmailReminder immediateDelete path (used on reschedule in handleNewBooking) cancels the SendGrid send but returns without deleting the WorkflowReminder row, leaving orphaned reminder rows for the old booking",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "In handleCancelBooking, async deleteScheduledEmailReminder/deleteScheduledSMSReminder calls inside forEach are not awaited (the previous Promise.all was removed), so the handler can respond before reminders are cancelled and failures are silently dropped",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -65273,6 +66557,56 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "isInvalidEmail state is never reset on a subsequent valid submit or in onSuccess, so the error banner persists and reappears when the dialog is reopened (AddGuestsDialog.tsx)",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Error toast fallback t(\"unable_to_add_guests\") is unreachable because the template literal message is always non-empty, so the toast can show \"undefined: ...\" when err.data?.code is missing (AddGuestsDialog.tsx)",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "isTeamAdminOrOwner uses && instead of ||, so team admins who are not also owners are wrongly rejected with FORBIDDEN (addGuests.handler.ts)",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "sendAddGuestsEmails is passed the unfiltered guests input instead of uniqueGuests, so existing attendees and filtered-out addresses are treated as new guests in the email flow (addGuests.handler.ts)",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Blacklist check is case-sensitive because guest emails are not lowercased while blacklist entries are, so mixed-case input bypasses the blacklist (addGuests.handler.ts)",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Existing-attendee dedupe is case-sensitive, so the same email in a different case can be added again (addGuests.handler.ts)",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "updateCalendarAttendees runs without error handling after attendees are already saved to the DB, so a calendar failure aborts the mutation, skips emails, and leaves the booking half-updated (addGuests.handler.ts)",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "EventManager is built from the caller's (ctx.user) credentials instead of the booking organizer's, so the organizer's calendar event is updated with the wrong credentials or not at all when an attendee or team admin adds guests (addGuests.handler.ts)",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/calcom/cal.com/pull/10600": {
@@ -67148,6 +68482,44 @@
       },
       {
         "text": "The password visibility toggle in Input.tsx sets tabIndex={-1}, removing it from keyboard tab order and hurting accessibility for every PasswordField.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "gitar-v3": [
+      {
+        "text": "EnableTwoFactorModal: backup codes step (SetupStep.DisplayBackupCodes) is never reached because the TOTP-enable success path does not call setStep(SetupStep.DisplayBackupCodes) before onEnable, so users never see their backup codes",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Backup code consumption at login is not atomic: decrypting, nulling the entry and writing back with an unconditional update lets concurrent logins reuse the same backup code; use a compare-and-swap update or a transaction",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Non-string backupCode in the disable endpoint (and login path) causes an unhandled TypeError on .replaceAll, returning 500 instead of a 400 validation error; validate typeof backupCode === 'string'",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Lost-access toggle Button in DisableTwoFactorModal has no type attribute inside a Form, so clicking it may submit the form and trigger handleDisable; set type=\"button\"",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "resetState in EnableTwoFactorModal clears only password, errorMessage and step, leaving backupCodes, secret, dataUri, form totpCode and the backup codes blob URL in memory; the object URL is not revoked, so it leaks",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Clipboard write of backup codes is neither awaited nor caught, so the success toast always shows even when navigator.clipboard.writeText rejects",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -69720,6 +71092,98 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "Google CalendarService updateEvent fallback lookup searches for cal.externalId === externalCalendarId only when externalCalendarId is falsy, so it never matches and passes an undefined calendarId instead of the destination calendar",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Google CalendarService deleteEvent has the same fallback lookup bug and always falls back to 'primary' instead of the first destination calendar's externalId",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "CalendarManager createEvent never forwards the per-destination externalId to calendar.createEvent (passes credential.id instead), so Lark/Office365/CalDAV always use destinationCalendar[0] and secondary collective hosts' events go to the main host's calendar, causing 404s or the wrong calendar",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "EventManager Google Meet fallback reads mainHostDestinationCalendar.integration without optional chaining, throwing a TypeError when destinationCalendar is null or empty and aborting booking creation",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "EventManager stores credentialId: undefined for non-calendar (video) results instead of result.credentialId, breaking later video meeting update and delete lookups",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Calendar results created via the integration-filter or fallback paths have no externalId, so externalCalendarId is no longer persisted on references",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "EventManager update path passes a possibly undefined credential to updateEvent when it isn't found in memory or the DB (or lacks an app slug), and the resulting throw marks every reference as failed",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "EventManager create and update paths load credentials from the DB by credentialId (including keys) without verifying they belong to a host of the event or team, so stale references can use another user's tokens",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "handleCancelBooking recurring-event cancellation runs inside the per-calendar-reference loop, so deletes repeat N times and only the first calendar ref of each booking is used, leaving other hosts' references undeleted",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "handleNewBooking dynamic-users query dropped the organization slug select, so getBookerUrl and org-based logic produce wrong booker URLs for dynamic group bookings of org users",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "handleNewBooking uses evt.destinationCalendar?.push(...teamDestinationCalendars), which is a no-op when destinationCalendar is null, so other collective hosts get no calendar events when neither the eventType nor the organizer has a destination calendar",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Organization create handler inverted the IS_TEAM_BILLING_ENABLED condition for the slug spread, so billing deployments claim the slug before payment and non-billing deployments create orgs without a slug",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "loadUsers throws a plain Error for an empty dynamicUserList, which becomes a generic 500 instead of a 400 client error",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "loadUsers rewraps any HttpError as 400, losing its original status",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "loadUsers no longer defaults eventType.users to [] when it is undefined",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/calcom/cal.com/pull/8087": {
@@ -71195,6 +72659,20 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "gitar-v3": [
+      {
+        "text": "In handleCancelBooking.ts, the recurring-event branch uses forEach(async ...) and awaits getCalendar, so apiDeletes.push runs after Promise.all(apiDeletes). The recurring calendar deletions are never awaited and their errors become unhandled rejections. It should use a for...of loop instead.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "In packages/app-store/index.ts, each property calls import() eagerly when the module loads. Every app package is still loaded on first import of appStore, which defeats lazy loading. A failing app module also produces an unhandled promise rejection even if that app is never used. The imports should be deferred with thunks.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/keycloak/keycloak/pull/33832": {
@@ -72521,6 +73999,44 @@
       },
       {
         "text": "AuthzClientCryptoProvider.getBouncyCastleProvider returns the default KeyStore's provider (typically SUN) instead of BouncyCastle, contradicting the interface contract.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "gitar-v3": [
+      {
+        "text": "ASN1Decoder.readLength() returns -1 for indefinite-length byte 0x80, which no caller handles: readSequence() silently returns an empty list, readInteger() throws NegativeArraySizeException, and readNext() computes a misaligned length; should reject indefinite length (forbidden in DER) with IOException",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "ASN1Decoder.readSequence does not detect child elements overrunning the declared sequence length (length can go negative), silently accepting malformed sequences; should throw IOException",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "ASN1Decoder.readInteger with zero-length INTEGER causes new BigInteger(empty array) to throw unchecked NumberFormatException instead of IOException; should validate length > 0",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "CryptoIntegration.detectProvider picks the first provider after a stable sort when multiple providers (DefaultCryptoProvider, WildFlyElytronProvider, FIPS1402Provider) share the same order, so the selection depends on classpath order and could silently choose non-FIPS crypto; should throw IllegalStateException when the top two providers have equal order",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "AuthzClientCryptoProvider contains redundant ASN1Encoder.create().write(...) calls whose results are discarded, and the same values are encoded again in the return statement",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "ECDSAAlgorithmTest generates the key pair with an uninitialized KeyPairGenerator.getInstance(\"EC\"), which uses the default P-256 curve, so ES384/ES512 tests never exercise P-384/P-521 signatures or long-form DER lengths; should use per-algorithm ECGenParameterSpec curves",
         "path": null,
         "line": null,
         "source": "extracted"

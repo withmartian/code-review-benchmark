@@ -96,6 +96,9 @@ DEFAULT_CHATBOT_USERNAMES = [
     "qodo-free-for-open-source-projects[bot]",
     "revix-ai-review[bot]",
     "mergestorm-vortex[bot]",
+    "gitar-bot[bot]",
+    "sonarqubecloud[bot]",
+    "sonarqube-cloud-us[bot]",
 ]
 
 

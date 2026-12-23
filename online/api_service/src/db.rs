@@ -67,34 +67,34 @@ pub async fn load_from_postgres(database_url: &str) -> anyhow::Result<Snapshot> 
 
     info!("Loaded {} analysis rows, {} volume rows from Postgres", rows.len(), volume_rows.len());
 
-    build_snapshot(rows, volume_rows, &ignored_usernames)
+    build_snapshot(rows, volume_rows, &ignored_usernames, MERGE_INTO)
 }
 
 #[derive(sqlx::FromRow)]
-struct RawRow {
-    pr_id: i32,
-    chatbot_id: i32,
-    precision: Option<f32>,
-    recall: Option<f32>,
-    bot_reviewed_at: Option<DateTime<Utc>>,
-    diff_lines: Option<i32>,
-    pr_author: Option<String>,
-    repo_name: String,
-    pr_number: i32,
-    github_username: String,
-    display_name: Option<String>,
-    pr_labels_json: Option<String>,
-    has_reviews: Option<bool>,
-    engagement_signals: Option<String>,
+pub(crate) struct RawRow {
+    pub(crate) pr_id: i32,
+    pub(crate) chatbot_id: i32,
+    pub(crate) precision: Option<f32>,
+    pub(crate) recall: Option<f32>,
+    pub(crate) bot_reviewed_at: Option<DateTime<Utc>>,
+    pub(crate) diff_lines: Option<i32>,
+    pub(crate) pr_author: Option<String>,
+    pub(crate) repo_name: String,
+    pub(crate) pr_number: i32,
+    pub(crate) github_username: String,
+    pub(crate) display_name: Option<String>,
+    pub(crate) pr_labels_json: Option<String>,
+    pub(crate) has_reviews: Option<bool>,
+    pub(crate) engagement_signals: Option<String>,
 }
 
 #[derive(sqlx::FromRow)]
-struct VolumeRawRow {
-    chatbot_id: i32,
-    date: String,
-    pr_count: i32,
-    github_username: String,
-    display_name: Option<String>,
+pub(crate) struct VolumeRawRow {
+    pub(crate) chatbot_id: i32,
+    pub(crate) date: String,
+    pub(crate) pr_count: i32,
+    pub(crate) github_username: String,
+    pub(crate) display_name: Option<String>,
 }
 
 const GENERAL_BOT_NAMES: &[&str] = &[
@@ -134,9 +134,16 @@ fn build_known_bots(chatbot_usernames: &[String]) -> HashSet<String> {
 /// Data stays separate in the DB; merging is presentation-only.
 const MERGE_INTO: &[(&str, &str)] = &[
     ("qodo-free-for-open-source-projects[bot]", "qodo-code-review[bot]"),
+    ("sonarqubecloud[bot]", "gitar-bot[bot]"),
+    ("sonarqube-cloud-us[bot]", "gitar-bot[bot]"),
 ];
 
-fn build_snapshot(rows: Vec<RawRow>, volume_rows: Vec<VolumeRawRow>, ignored_usernames: &HashSet<String>) -> anyhow::Result<Snapshot> {
+pub(crate) fn build_snapshot(
+    rows: Vec<RawRow>,
+    volume_rows: Vec<VolumeRawRow>,
+    ignored_usernames: &HashSet<String>,
+    merge_into: &[(&str, &str)],
+) -> anyhow::Result<Snapshot> {
     // Collect all chatbot usernames first to build comprehensive bot detection set
     let chatbot_usernames: Vec<String> = rows.iter()
         .map(|r| r.github_username.clone())
@@ -162,7 +169,7 @@ fn build_snapshot(rows: Vec<RawRow>, volume_rows: Vec<VolumeRawRow>, ignored_use
         .collect();
 
     // Build merge map: secondary github_username → primary github_username
-    let merge_map: HashMap<String, String> = MERGE_INTO.iter()
+    let merge_map: HashMap<String, String> = merge_into.iter()
         .map(|(sec, pri)| (sec.to_string(), pri.to_string()))
         .collect();
     // Reverse lookup: primary github_username → chatbot_idx (filled lazily)

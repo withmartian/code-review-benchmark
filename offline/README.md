@@ -238,6 +238,28 @@ coderabbit  10           10           10           10           10           50
 ...
 ```
 
+### Compare finding volume and severity coverage
+
+Run this optional report from `offline/` with one judge directory and the tool IDs to compare.
+
+```bash
+python -m code_review_benchmark.finding_summary \
+  results/anthropic_claude-opus-4-5-20251101 mra-openai mra-mix mra-claude
+```
+
+The report counts deduplicated finding groups, PRs with more than two or five groups,
+and matched reference issues by severity. It also counts the references matched by
+any and by all selected tools. It reads `evaluations.json` and `dedup_groups.json`
+locally and leaves scores unchanged.
+
+Every reference in the selected evaluations counts, including those outside the
+Core profile. Compare only runs with the same PRs, references and severities.
+The command rejects incomplete comparisons and missing groups for reviews
+with multiple candidates. A zero-candidate review still counts as a reviewed PR.
+
+The volume thresholds describe the saved reviews. Measuring recall under a limit
+requires a new run in which the reviewer knows the limit before selecting findings.
+
 ### 6. Export by tool
 
 Export tool reviews with evaluation results:

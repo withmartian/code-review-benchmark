@@ -1061,7 +1061,7 @@ mod tests {
 
 /// Display merge: secondary accounts are reported under their primary account.
 mod merge_tests {
-    use crate::compute::leaderboard;
+    use crate::compute::{leaderboard, pr_volumes};
     use crate::db::{build_snapshot, RawRow, VolumeRawRow};
     use crate::model::*;
     use chrono::{TimeZone, Utc};
@@ -1158,6 +1158,27 @@ mod merge_tests {
 
         let u = lb.rows.iter().find(|r| r.chatbot == UNRELATED).unwrap();
         assert_eq!((u.scored_prs, u.total_prs), (1, 7));
+    }
+
+    #[test]
+    fn pr_volumes_sums_merged_accounts_in_both_row_orders() {
+        for reverse in [false, true] {
+            let mut rows = rows();
+            let mut vols = volumes();
+            if reverse {
+                rows.reverse();
+                vols.reverse();
+            }
+
+            let s = snapshot(rows, vols, &[]);
+            let result = pr_volumes(&s, &FilterParams::default());
+            let counts: Vec<_> = result
+                .series
+                .iter()
+                .map(|r| (r.chatbot.as_str(), r.pr_count))
+                .collect();
+            assert_eq!(counts, [(PRIMARY, 123), (UNRELATED, 7)], "reverse={reverse}");
+        }
     }
 
     #[test]

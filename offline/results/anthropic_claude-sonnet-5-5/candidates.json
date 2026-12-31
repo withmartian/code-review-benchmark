@@ -1645,6 +1645,44 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "Lithuanian `totpStep1` is an Italian string (\"Installa una delle seguenti applicazioni sul tuo cellulare:\"), so Lithuanian users see Italian text during OTP setup. It needs a Lithuanian translation.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The same Italian string was pasted into `loginTotpStep1` in `login/messages/messages_lt.properties` (line 71). It needs a Lithuanian translation.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The `zh_CN` (Simplified Chinese) file has a new `totpStep1` in Traditional Chinese (\u624b\u6a5f, \u5b89\u88dd, \u61c9\u7528\u7a0b\u5f0f), which is inconsistent with the surrounding entries. It should use Simplified text, e.g. `\u5728\u60a8\u7684\u624b\u673a\u4e0a\u5b89\u88c5\u4ee5\u4e0b\u5e94\u7528\u7a0b\u5e8f\u4e4b\u4e00\uff1a`.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The prefix and suffix scans in the HTML sanitization verifier can overlap, causing `substring` to throw `StringIndexOutOfBoundsException` instead of reporting illegal HTML. For example, `<p>x</p></p>` sanitizes to `<p>x</p>`, giving start == 8 and end == 8, so `substring(8, 0)` crashes. The suffix loop needs a bound such as `end < sanitized.length() - start && end < value.length() - start`.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The regex `</?a[^>]*>` matches any tag starting with `a` (e.g. `<abbr>`, `<article>`, `<applet>`), not just anchors. A disallowed tag that also appears in the English text is stripped before sanitizing and passes, otherwise it is misreported as a missing anchor. It needs a boundary after the tag name, e.g. `</?a(\\s[^>]*)?>`.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "New file read failures in `verifySafeHtml()` (lines 70 and 79, including the English-file read) are thrown as unchecked `RuntimeException` instead of `MojoExecutionException`. `verify()` declares `MojoExecutionException`, the existing IO failure at line 53 uses it, and `ThemeVerifierMojo.execute()` expects only that type. An unreadable or missing English counterpart therefore surfaces as a raw stack trace rather than a plugin execution error naming the file.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/keycloak/keycloak/pull/37634": {
@@ -3004,6 +3042,26 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "The grant check in `isAccessTokenId` can never fail: it reads the grant shortcut from the wrong substring position (`substring(3, 5)` yields `ta` instead of the grant shortcut) and the condition is inverted (returns false on a match), so tokens with a wrong grant pass every event assertion.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The null check in the token ID encoding code passes `grantType` a second time instead of `rawTokenId`, so a null `rawTokenId` is accepted and `encodeTokenId` can produce an ID ending in `:null`.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "`testIncorrectGrantType` passes for the wrong reason: `ac` is not in the test's map, so `getGrantTypeByShortcut` calls the null `sessionFactory` and throws a `NullPointerException`, which `catch (RuntimeException)` swallows. The intended `IllegalArgumentException` branch for an unknown grant is never exercised.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/keycloak/keycloak/pull/38446": {
@@ -4248,6 +4306,14 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "The model rebuilt with `createFromValues` in `updateCredential` never receives the generated ID, so `getCredentials` returns a recovery-codes credential with a null `getId()`, unlike the OTP credential. Callers cannot manage or remove it by ID. Fix: call `model.setId(myUser.recoveryCodes.getId())` before adding it.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/keycloak/keycloak/pull/36882": {
@@ -4994,7 +5060,8 @@
         "line": null,
         "source": "extracted"
       }
-    ]
+    ],
+    "revix-v2": []
   },
   "https://github.com/keycloak/keycloak/pull/36880": {
     "augment": [
@@ -6368,6 +6435,20 @@
     "revix": [
       {
         "text": "The whole cleanup listener is now gated on ADMIN_FINE_GRAINED_AUTHZ, so with the flag off, role, client and group removal no longer clear permission resources; it is unclear whether skipping cleanup when the flag is off is intended",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "revix-v2": [
+      {
+        "text": "The client removal listener is entirely guarded by the V1 flag ADMIN_FINE_GRAINED_AUTHZ, so when only V2 is enabled it does nothing. Deleting a client leaves orphaned resources and permissions in the admin-permissions client. A V2 branch is needed to remove the client's resource and its permission associations.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "With ADMIN_FINE_GRAINED_AUTHZ_V2 enabled, GET /admin/realms/{realm}/clients/{id}/management/permissions calls ClientResource.getManagementPermissions, which calls permissions.clients().isPermissionsEnabled(client). On the V2 path this is ClientPermissionsV2, which throws UnsupportedOperationException (MgmtPermissionsV2.java:189), so the caller gets a 500. isPermissionsEnabled should be implemented for V2, or the endpoint should branch on the V2 path. UserPermissionsV2 has the same pattern.",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -7811,6 +7892,26 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "GroupPermissionsV2.canManage() grants management to callers holding only VIEW scope on the all-groups resource, because hasPermission returns true for any matching scope. This lets view-only callers pass requireManage() in GroupsResource.addTopLevelGroup (line 181) and create or move top-level groups, which is inconsistent with canManage(group) at line 79. It should use hasPermission(null, AdminPermissionsSchema.MANAGE).",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "groupResource.getId() returns the authorization resource's internal ID, but hasPermission looks up resources with findByName(server, groupId), where the group ID is stored as the resource name. The lookup misses and falls back to the all-groups resource, so VIEW_MEMBERS/MANAGE_MEMBERS grants on a specific group are ignored.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "When an all-groups grant matches, the granted set contains resource IDs that callers use as group IDs in UserModel.GROUPS and getUsersCount, giving wrong search results and counts. It should use groupResource.getName() for both the check and the granted.add call.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/keycloak/keycloak/pull/33832": {
@@ -9123,6 +9224,14 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "getBouncyCastleProvider() returns the provider of the JVM's default KeyStore type (normally a JDK provider such as SUN) instead of BouncyCastle, so callers looking up algorithms or registering a security provider get an unrelated provider and fail later with missing algorithms. It should return null as WildFlyElytronProvider does, or document why the KeyStore provider is intended.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/keycloak/keycloak/pull/40940": {
@@ -10063,6 +10172,26 @@
       },
       {
         "text": "If any group deletion throws, the stop flag is never set and the non-daemon reader thread keeps polling indefinitely, potentially hanging the test JVM; the reader should be stopped and joined in a finally block",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "revix-v2": [
+      {
+        "text": "When the group is deleted concurrently, getSubGroupsCount() now returns null even though callers of GroupModel.getSubGroupsCount() expect a count. Callers that unbox or compare the Long will still hit an NPE, further from the cause. It should return 0L or every caller must handle null.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The test asserts on caughtExceptions right after setting deletedAll without joining the reader thread. An in-flight groups() request can still fail after the assertion, so the test passes despite the error, and the thread may keep using the realm and admin client during teardown. The thread should be kept and joined with a timeout before asserting.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "If any remove() call throws, deletedAll is never set to true. The non-daemon reader thread then loops forever, sending requests and adding exceptions to the list, which can disturb later tests or stop the JVM from exiting. The deletions should be in a try block with the flag set in finally.",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -11185,6 +11314,20 @@
       },
       {
         "text": "isConditionalPasskeysEnabled() is called with no argument, but the helper is only declared in UsernamePasswordForm with a UserModel parameter; a matching method must be declared on this class or its base, or the user must be passed.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "revix-v2": [
+      {
+        "text": "`isConditionalPasskeysEnabled()` is called with no arguments, but the only method added is `isConditionalPasskeysEnabled(UserModel user)` in `UsernamePasswordForm`. With no zero-argument overload, the `services` module will not compile. Either pass `context.getUser()` or drop the parameter from the helper.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The `user != null` condition disables passkeys on a normal first login, where no user has been selected yet. Both `authenticate()` and the error `challenge()` skip `webauthnAuth.fillContextForm(context)`, although the old code called it when the user was null. The initial login page loses the passkey conditional UI and the `webauth` form, which existing tests expect. The user check should be removed.",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -12451,6 +12594,38 @@
       },
       {
         "text": "A value of 0 for max_processes is silently treated as 'all shards' by `max_processes or len(...)`, even though the help text says the default is 1. Stop using `or` to test for presence of the value.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "revix-v2": [
+      {
+        "text": "Flusher processes are created via the spawn context and are SpawnProcess instances (deriving from BaseProcess, not multiprocessing.Process), so the isinstance check is always False and a hung process is never killed before its replacement starts, risking duplicate segments if the old process recovers.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "isinstance(process, multiprocessing.Process) is False for SpawnProcess objects, so terminate() never runs; flushers still alive after the join timeout keep running after shutdown or rebalance, potentially several at once.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Once the deadline has passed, the `break` exits the loop before the remaining processes reach terminate(), so later flushers are never terminated and can keep running after the strategy is closed.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "time.sleep is monkeypatched to a no-op at the top of the test, so the sleep call returns immediately and gives the flusher threads no time to process the drift change, making the test depend on thread scheduling and potentially flaky.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "A negative --flusher-processes value is accepted without validation (type=int with no minimum); with -1, num_processes becomes -1, process_to_shards_map is empty, and `i % -1` leads to a KeyError at startup instead of a clear validation error.",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -14602,6 +14777,56 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "zip(error_ids, events.values()) pairs ids with data by position, but nodestore get_multi returns only the node ids it found. If any error's node is missing, later errors get another error's title and message, and the data is not None filter cannot fix this. Each error should be looked up by its node id.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "analytics.record runs before the features.has gate, so requests from orgs without the preprod-artifact-assemble feature still emit the assemble event. The record call should move after the feature check.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The Snuba query for error IDs runs before the enable_error_context check, so requests with error fetching disabled still pay for the query. It should move inside the branch that needs error_ids.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The mutual-exclusion validation for age and timestamp uses truthiness, so a value of 0 is treated as absent. {\"age\": 0, \"timestamp\": 1700000000} and {\"age\": 5, \"timestamp\": 0} both pass validation even though both fields are present. Presence should be tested with `is not None` or `in initial_data`.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "When 'use-table-widget-visualization' is enabled, TableWidgetVisualization is rendered with columns={[]} and an empty tableData. The widget's real result.data, result.meta, columns, loading state and field renderers are never passed, so flagged users see an empty table.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Alignment is derived from column.name (the display label) instead of column.key, so a custom-named column without a type (e.g. 'Count of Span Duration') loses its numeric right alignment. column.key should be passed to fieldAlignment.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "isLoading is now mapped to isFetching, so every background refetch (time range, project or key change) reports loading. The previous hook exposed only the initial load via result.isLoading, and that semantic should be kept.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Hidden attributes are only filtered when a search query is present, because the empty-query early return skips the check. With an empty search, is_segment, project_id and received still render. The HIDDEN_ATTRIBUTES filter should be applied before the search early return.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/ai-code-review-evaluation/sentry-greptile/pull/1": {
@@ -16128,6 +16353,32 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "The paginator used by the audit log endpoint with order_by=\"-datetime\" receives datetime values, so math.floor/math.ceil raises TypeError and optimized_pagination=true requests that need a cursor key return a 500. It should convert to a scaled timestamp and back to a datetime in value_from_cursor, as DateTimePaginator does, or subclass that paginator.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Cursor.from_string accepts negative offsets such as `1700000000:-1:0`. With optimized_pagination=true and a superuser or global-access caller, the paginator slices queryset[-1:stop] (also when is_prev is set), and Django raises an uncaught AssertionError, returning a 500 instead of a 400. Negative offsets should be rejected with a ValueError or 400 and the negative-slice branch removed.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "organization_context.member can be None (e.g. for an organization-level token), so accessing .has_global_access raises AttributeError for non-superusers. The line runs on every request, so existing audit log calls without optimized_pagination also return 500. It needs a None guard and should be evaluated only when the flag is set.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The shared paginator clamps negative offsets only for forward cursors, so a previous cursor such as `0:-5:1` still slices with a negative index and Django raises ValueError. Forward cursors with a negative offset silently return the first page, and build_cursor still receives the unclamped offset, so next/prev links can be wrong. The offset should be validated for both directions, and the misleading comment claiming the queryset handles these boundaries should be corrected.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/grafana/grafana/pull/97529": {
@@ -17149,6 +17400,26 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "Concurrent BuildIndex calls for the same key (e.g. a search and a write event both missing the cache in getOrCreateIndex) both run the full build because cacheMu is held only for the final map write; the later write replaces the earlier index without closing it, dropping any updates applied to the first one.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "File-backed index builds for the same key collide on bleve.New(dir) for the same directory when run concurrently.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "No per-key de-duplication (singleflight or per-key lock) and no cache re-check before building, so builds for the same key are not serialized while builds for different keys should remain parallel.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/getsentry/sentry/pull/80168": {
@@ -18091,7 +18362,21 @@
         "source": "extracted"
       }
     ],
-    "revix": []
+    "revix": [],
+    "revix-v2": [
+      {
+        "text": "MetricAlertDetectorHandler now extends the abstract StatefulDetectorHandler with only `pass`, leaving abstract members (build_occurrence_and_event_data, get_dedupe_value, get_group_key_values, etc.) unimplemented. Instantiating it via Detector.detector_handler raises TypeError, which aborts process_detectors instead of returning no results. It should implement the members or keep the no-op DetectorHandler.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "In the test, the expected occurrence is built with group key \"val1\", but the DetectorEvaluationResult containing it uses \"group_key\". The mock derives the occurrence fingerprint from the group key, so the expected result is inconsistent and either fails to match the handler's output or hides a wrong fingerprint. It should use \"group_key\" in both places.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ]
   },
   "https://github.com/getsentry/sentry/pull/80528": {
     "augment": [
@@ -18827,6 +19112,14 @@
     "revix": [
       {
         "text": "The `config` copy has its schedule_type replaced with the display value, but the returned context still uses `monitor_environment.monitor.config`, so the change is discarded. It should return `config` instead.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "revix-v2": [
+      {
+        "text": "get_monitor_environment_context copies the config and replaces schedule_type with its display value, but returns the original monitor_environment.monitor.config. The converted copy is discarded and the occurrence context carries the raw stored schedule_type. It should return the copied `config` instead.",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -19695,6 +19988,14 @@
     "revix": [
       {
         "text": "The queued default timestamp is evaluated once at import time, so every AssignmentSource carries the same import-time timestamp; it should use field(default_factory=timezone.now) instead.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "revix-v2": [
+      {
+        "text": "`queued: datetime = timezone.now()` is evaluated once at module import time rather than per AssignmentSource instance, so every instance carries the same stale timestamp, which is then included in the outbound task payload via to_dict(). It should use a default_factory such as `field(default_factory=timezone.now)`.",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -20878,6 +21179,50 @@
       },
       {
         "text": "The class docstring promises natural backpressure, but the queues are unbounded (queue.Queue() with no maxsize), so if result_processor is slower than polling the in-memory backlog grows without limit. The queues need a maxsize so submit() blocks when they fill.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "revix-v2": [
+      {
+        "text": "close() permanently shuts down the shared FixedQueuePool created once by the factory, so after a rebalance the new strategy submits to shut-down queues; submit() catches queue.ShutDown and marks offsets complete, so messages are committed without being processed",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Setting worker.shutdown = True before the queues drain makes workers exit their loop after the current item, abandoning queued items; this defeats q.shutdown(immediate=False) and the graceful shutdown docstring",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The commit thread is stopped and joined before the queue pool shuts down and no final commit follows, so work finishing during worker join is never committed and is reprocessed on restart or rebalance",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "queue.Queue() is created without maxsize, so put() never blocks and the documented backpressure never occurs; memory can grow without limit if result processing lags Kafka consumption",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The test asserts that no commit happened although it is meant to show errors don't block commits; it passes only because the check runs before the commit loop's one-second tick and can fail if slow; it should wait for the commit and assert committed_offsets[test_partition] == 102",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The test is racy because workers are running and the processor is nearly instant, so all ten items may be drained before get_stats() is called, making total_items 0 and failing intermittently; the processor should block on an event until queue depth is checked",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "test_preserves_order_within_group only checks that five results arrived and all messages have identical decoded payloads, so it would pass if processing were out of order; give each message a distinct value and assert the processed sequence",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -22715,6 +23060,38 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "organization_context.member can be None (e.g., org auth tokens or integration tokens with no membership), so calling .has_global_access raises AttributeError and the audit log endpoint returns a 500 on every request for non-superuser callers; a guard for missing member is needed",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The paginator used with order_by=\"-datetime\" gets a datetime value, so math.floor/math.ceil in get_item_key raise TypeError; build_cursor calls this, so optimized_pagination=true returns a 500 once there are rows. Needs timestamp conversion in get_item_key and value_from_cursor like DateTimePaginator",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Django querysets do not support negative slicing, contrary to the code comment; with advanced features enabled, a cursor with a negative offset makes queryset[start_offset:stop] fail and return a 500. The branch should be removed or negative offsets rejected/clamped",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "A user-supplied cursor with a negative offset and is_prev set (e.g., \"0:-1:1\") passes through unchecked because the clamp only applies when is_prev is false; queryset[-1:stop] hits Django's negative indexing AssertionError, not a ValueError, so it isn't converted to a ParseError and the client gets a 500 instead of a 400. Should reject negative offsets at cursor parsing or clamp for is_prev too",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The existing span-buf:s: keys in Redis are plain sets but the change runs zadd/zcard/zunionstore/zscan on the same key names, causing WRONGTYPE errors that fail the pipeline in consumer/flusher during deploy, and old and new consumers conflict during rolling deploys. Use a new key prefix or drain first",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/ai-code-review-evaluation/sentry-greptile/pull/3": {
@@ -24396,6 +24773,26 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "The eligibility check uses the outer `dataset` instead of `scoped_dataset` (the argument passed to `_get_event_stats`). When they differ, as in the dashboard-widget split path, an errors query can miss upsampling or a transactions query can be rewritten to `sum(sample_weight)`. `scoped_dataset` should be passed to `is_errors_query_for_error_upsampled_projects`.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Error-focused query detection uses a raw substring match, so queries like `!event.type:error` and `event.type:error OR event.type:transaction` are wrongly treated as error-focused. On the discover dataset with allowlisted projects, `count()` is then replaced by `sum(sample_weight)` over transactions or other non-error events, giving wrong totals. The check should inspect the parsed `event.type` filter, including negation, rather than the query text.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "`invalidate_upsampling_cache` is never called, so allowlist changes leave the cached eligibility in use for up to 60 seconds, and charts can switch between raw and upsampled counts late. The invalidation also needs the exact project combination used in each cache key, which an allowlist update does not know. The cache should be dropped, since it only wraps an `options.get` and a membership check, or a working invalidation scheme should be added.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/grafana/grafana/pull/103633": {
@@ -25525,6 +25922,20 @@
       },
       {
         "text": "The test cannot distinguish the denial cache from the database fallback. The cached permission is already false, so the assertion passes even if the denial entry is ignored. Cache dash1 as true so only the denial entry produces the deny.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "revix-v2": [
+      {
+        "text": "Denial cache key joins `name` and `parent` with `_`, a valid character in Grafana UIDs, so different resources can collide on the same key (e.g. name `a_b` in folder `c` vs name `a` in folder `b_c`). A cached denial for one wrongly denies the other until the TTL expires. Use a separator that cannot appear in UIDs, or length-prefix or hash the parts.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The test comment says the entry allows access to prove the permission cache is not consulted, but the map value is `false`, so it does not grant access to `dash1`. The test therefore does not prove that a denial entry takes precedence over a cached allow. The value should be `true`.",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -26799,6 +27210,26 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "pipeline.signature is used as the OAuth state but is derived from pipeline configuration rather than being a per-session random secret (tests hardcode the same value for different users/orgs), so an attacker can predict it and get a victim to open a callback URL with the attacker's code, binding the wrong GitHub identity. Should generate a random state per flow, store with pipeline.bind_state, and compare against it.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The GitHub identity check (github_authenticated_user vs integration.metadata[\"sender\"][\"login\"]) is skipped when no Integration row exists for the installation_id (Integration.DoesNotExist returns pipeline.next_step() immediately), allowing an attacker who knows a victim's installation_id before the webhook creates the Integration to bind the victim's GitHub installation to the attacker's Sentry organization. Should run the check in the not-found case or fail closed, and add a test for it.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "integration.metadata[\"sender\"][\"login\"] raises KeyError when an active GitHub integration has no `sender` entry in metadata (sender is treated as optional elsewhere), causing an unhandled 500 instead of the error page. Should read defensively with .get and treat a missing login as a mismatch calling error(request, self.active_organization).",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/keycloak/keycloak/pull/32918": {
@@ -27643,6 +28074,20 @@
       },
       {
         "text": "The change adds an unconditional delegate lookup on every remove, including when the alias is cached and the lookup was previously skipped; the IDP should be fetched only when login caches need invalidating, or the cached model should be reused in the else branch",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "revix-v2": [
+      {
+        "text": "Cleanup is registered for the literal alias \"alias\" instead of the alias created in the loop (\"idp-alias-\" + i). It targets a nonexistent IDP, so the created providers are never removed and can leak into other tests that share the realm.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The same cleanup alias mistake occurs at line 425, where cleanup should target the created alias \"idp-alias-20\" but does not.",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -28541,7 +28986,21 @@
         "source": "extracted"
       }
     ],
-    "revix": []
+    "revix": [],
+    "revix-v2": [
+      {
+        "text": "enableSqlExpressions returns false on both branches, so FlagSqlExpressions has no effect and SQL expressions are always rejected even when an operator enables the toggle",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "In enableSqlExpressions, the local variable `enabled` holds the negated flag value (true when the feature is off), making the flag logic inverted and misleading",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ]
   },
   "https://github.com/grafana/grafana/pull/90939": {
     "augment": [
@@ -29127,6 +29586,14 @@
     "revix": [
       {
         "text": "entryPointAssetsCache is not re-checked after acquiring the write lock, so concurrent callers that miss the cache each queue on the lock, recompute the assets, and overwrite the cache, causing redundant work on cold start (double-checked locking is missing)",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "revix-v2": [
+      {
+        "text": "The cache (`entryPointAssetsCache`) is not re-checked after the write lock is acquired (double-checked locking is missing). On a cold cache, several concurrent requests all see `ret == nil` under the read lock, queue on `Lock()`, and each reloads the assets one after another even though the first already filled the cache. The fix is to re-check the cache after `Lock()` when `cfg.Env != setting.Dev` and return it if non-nil.",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -30332,6 +30799,20 @@
       },
       {
         "text": "Cleanup interval changed from 10 minutes to 1 minute with no explanation; it may be unintentional, since it runs every job four times as often (the stated ratio is dubious but the concern is the increased database load) and isn't explained by the annotation changes.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "revix-v2": [
+      {
+        "text": "The cleanup service ticker was changed from 10 minutes to 1 minute, so every cleanup job runs ten times as often and adds database load. This is unrelated to the deadlock fix and looks like a leftover from local testing; restore `time.Minute * 10` unless the change is intended.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Rebuilding `values` with `fmt.Sprintf` for each ID copies the whole accumulated string every time, so the work is quadratic in batch size. On SQLite with a batch of about 32k IDs this means gigabytes of copying and garbage per batch. Use `strings.Builder`, or collect the IDs as strings and call `strings.Join` once.",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -32192,6 +32673,44 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "Legacy goroutine derives its timeout context from the request ctx, which is cancelled once the handler returns, so the background legacy create (and likewise the Delete, Update and DeleteCollection goroutines) can abort with 'context canceled' and leave legacy out of sync; should detach with context.WithoutCancel(ctx)",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "When d.Storage.Create fails, the error is recorded with recordLegacyDuration even though legacy was never called, so storage create failures are misattributed to legacy and missing from the storage metric; should use recordStorageDuration(true, ...)",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "When d.Storage.Update fails, duration and error are recorded with recordLegacyDuration even though legacy was never called, so storage update errors are attributed to legacy and missing from the storage metric; should use recordStorageDuration(true, ...)",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The legacy DeleteCollection call's duration and error are recorded with recordStorageDuration, adding a wrong second sample to the storage metric while the legacy metric never sees the operation; should use recordLegacyDuration",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "On a successful delete, `name` is passed instead of `options.Kind` as the kind label, creating a new metric series per deleted object and preventing aggregation by kind; should pass options.Kind",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Legacy update now receives the original objInfo and recomputes the update against its own old copy instead of the object Storage stored, so patches may produce different content or a unified-storage resourceVersion may fail against legacy; should wrap the storage result `res` in updateWrapper as before",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/grafana/grafana/pull/106778": {
@@ -33783,6 +34302,38 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "The `key={key}` prop was dropped when `GrafanaRuleLoader` was replaced by `GrafanaRuleListItem` in a list map. React warns about missing keys and reconciles rows by index, so row state (open menus, drawers, modals) can attach to the wrong rule when results change. `key={key}` should be passed again.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "When `rule` is undefined (`AlertRuleMenu` passes `skipToken` for data source rules), `loading` is false, so `MaybeSupported` becomes `AlwaysSupported` and Duplicate is reported as supported for anyone with the Grafana rule create permission. `AlertRuleMenu` ORs this into `canDuplicate`, so Duplicate shows for Mimir/Prometheus rules even when the ruler check denies it. The hook should return `NotSupported` when there is no rule.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "ModifyExport, Pause, Restore and DeletePermanently are now gated on `isAlertingRule`, whereas the ruler-based hook allowed them for any Grafana-managed rule via `rulerRuleType.grafana.rule(rule)`. The list view passes only `promRule`, so Grafana recording rules lose Export and Pause in their More menu. These should be gated on the rule being Grafana-managed, keeping the alerting-only check only for Silence.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "`useAllAlertRuleAbilities` used to call `isFederatedRuleGroup(rule.group)` but now delegates to a hook where `isFederated` is hardcoded to `false`. Federated Mimir rules via the `CombinedRule` path are no longer immutable, and Edit and Delete are offered for them. The federated status should be passed through from the combined rule's group.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The link previously was built with `{ returnTo }` from `createReturnTo()`, and the new one drops it. Opening a Grafana rule from a filtered list and using the view page's back link no longer returns the user to the filtered list.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/grafana/grafana/pull/107534": {
@@ -34608,6 +35159,14 @@
       },
       {
         "text": "The expr emptiness filter now runs before interpolation, so a query like `$selector` whose variable resolves to an empty string is no longer dropped and reaches the splitter with an empty expr. The `.filter((query) => query.expr)` should be moved after the `.map(applyTemplateVariables)` call.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "revix-v2": [
+      {
+        "text": "The empty-`expr` filter now runs on the raw query before variable interpolation. A target like `$selector` that resolves to an empty string passes the filter and reaches `splitQueriesByStreamShard` with an empty `expr`, whereas the previous order dropped it. The filter should run after the `.map(...)` or be repeated there.",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -36059,6 +36618,32 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "Device limit check (count) and later insert are separate, unsynchronised statements, so concurrent new devices (or multiple Grafana instances) near the limit can all pass the check and exceed the configured limit; it needs atomic enforcement (locked transaction or conditional insert) or documentation as approximate",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "TagDevice now runs synchronously on the request context, and the previous 2-minute timeout and panic recovery were removed; cache-missing requests wait on the device write (and count query), so a slow or locked database delays anonymous page loads even when device_limit is 0",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The limit may only be enforced on a device's first request: tagDeviceUI appears to put the device key in localCache before calling the store, so a rejected device hits the cache on its next request, TagDevice returns nil, and it is authenticated until the cache entry expires (29 minutes); the rejection should be cached or the key removed on ErrDeviceLimitReached",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Denial of service against anonymous access: the device ID comes from the client-controlled X-Grafana-Device-Id header with no credential needed, so an unauthenticated attacker can send many random IDs to fill the 30-day device count, causing ErrDeviceLimitReached and refusing all new anonymous visitors for up to 30 days; mitigate with rate-limiting, validated/signed server-issued IDs, or not hard-refusing login at the cap",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/9": {
@@ -36890,6 +37475,14 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "Fallback locales are loaded only in the controller's `set_locale`, while `I18n.translate` lazily loads only `config.locale`. Code that translates outside a request (Sidekiq jobs, mailers, rake tasks) or switches `I18n.locale` later may consult a fallback locale whose YAML was never loaded, producing \"translation missing\" instead of the site-default or English text. The whole fallback chain should be loaded from the `translate` path in `translate_accelerator.rb`.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/grafana/grafana/pull/76186": {
@@ -37704,7 +38297,8 @@
         "line": null,
         "source": "extracted"
       }
-    ]
+    ],
+    "revix-v2": []
   },
   "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/10": {
     "augment": [
@@ -40229,6 +40823,68 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "Migration indexes `execute(...)[0]['id']` without checking that the query returned rows. When `embed_category` is unset or no longer matches a category name, the migration aborts and the `category_id == 0` fallback is never reached. The same problem affects the `uncategorized_category_id` lookup on line 15. Check `cmd_tuples > 0` before indexing.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Migration copies hosts verbatim from the old setting, which allowed values with a scheme or path such as `http://eviltrout.com` or `https://example.com/1234`. The raw INSERT bypasses the model's `before_validation` cleanup, and `record_for_host` compares against the bare `uri.host`, so these entries never match and embedding breaks after the upgrade. Strip the scheme, path and whitespace before inserting.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Migration interpolates the admin-entered host value `h` into the SQL without escaping. A single quote breaks the INSERT and aborts the migration, or allows SQL injection. Use `quote(h)` or a sanitized statement.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "In the controller, `where(...).first` returns nil when the id no longer exists, so `save_host(nil)` raises NoMethodError and returns a 500 instead of a 404. `destroy` has the same problem on line 15. Use `EmbeddableHost.find(params[:id])` in both.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "`self.host.sub!` in `before_validation` raises NoMethodError when `host` is nil, for example a create request without a `host` param. The caller gets a 500 instead of the format validation error. Guard the substitutions against a nil host.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Host matching lowercases only the column, not the incoming value. Ruby's `URI(...).host` preserves case, so `http://EvilTrout.com/x` does not match a stored `eviltrout.com`. Compare against `host.downcase`.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The host validation regex requires a TLD of 2 to 5 letters, which rejects valid hosts such as `example.museum` and `blog.technology`, as well as `localhost` and IP addresses. The old setting accepted these, so migrated entries can no longer be edited or re-added. Relax the TLD length limit.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "When the admin saves without choosing a category, the server falls back to the uncategorized category, but the client still looks up its own empty `categoryId`. `host.category` is then undefined and the row shows no category until reload. Use the `category_id` the server returned.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The test requests fruit 2 (banana, `color_ids: [3]`), but the `/fruits/:id` mock always returns `fruits[0]`. The assertions for colors 1 and 2 therefore check apple, and the test would fail if the mock honoured the id. Request id 1, or make the mock look up the requested fruit.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "For `*_ids` keys, `_lookupSubType` returns undefined when an id is missing from the root collection or `Discourse.Category.findById` cannot find it, because lines 180-186 have no fallback return. The map keeps those undefined entries, so the hydrated array contains undefined items. Filter the result, e.g. `.map(...).filter(Boolean)`, before assigning it.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/7": {
@@ -41608,6 +42264,38 @@
       },
       {
         "text": "Light-theme color for a second .name rule changed from scale-color($primary, $lightness: 30%) to 50%, making the username lighter in the default theme; restore 30%",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "revix-v2": [
+      {
+        "text": "The bold link's light-theme lightness changed from 30% to 70%, making it a pale, low-contrast grey, and the dark branch was swapped to 30%. This looks like an accidental inversion; it should be dark-light-choose(scale-color($primary, $lightness: 30%), scale-color($secondary, $lightness: 70%)).",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The `h3` light-theme color changed from 20% to 50% lightness, so it is fainter on light themes and now matches the `h4` below it. The desktop `h3` keeps 20%/80%, so this one should use scale-color($primary, $lightness: 20%) and scale-color($secondary, $lightness: 80%).",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "In the desktop stylesheet, the `.name` light-theme lightness changed from 30% to 50%, lightening the name and making it the same color as `.title`. It should keep 30% for $primary and use 70% for $secondary, as `.name` in common/base/user.scss does.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "In the mobile stylesheet, the `.name` light-theme lightness changed from 30% to 50%, making the name fainter and no longer distinct from `.title`. It should keep 30% for $primary and use 70% for $secondary.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The `.custom-message-length` lightness values are inverted (light theme went from 70% to 30%), so the subtle hint is much darker on light themes and overly prominent on dark ones. The same selector in desktop/modal.scss uses 70%/30%, so this should use scale-color($primary, $lightness: 70%) and scale-color($secondary, $lightness: 30%).",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -43665,6 +44353,38 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "totalPages is computed as Math.floor(user_count / limit) + 1, which is one too high when user_count is an exact multiple of limit (e.g. 50 users with limit 50 gives 2 pages). 'next' stays enabled on page 1 and leads to an empty page at offset 50. Use Math.ceil(user_count / limit) instead.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "group.add(user) runs without checking whether the user is already a member. Adding an existing member or the same username twice tries to insert a duplicate group_users row, causing a uniqueness error (500) or duplicate membership. The input is not cleared after a successful add, so this is easy to trigger. Skip users who are already in the group.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The public group page now renders only the first page from findMembers() (50 users) with no paging controls. Members past the 50th, previously listed (all for custom groups, up to 200 for automatic groups), are unreachable. Add paging or load-more.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "limit and offset come straight from the request with no bounds. A negative value reaches SQL and causes a 500, and a huge limit makes the server load and serialize the whole group in one request. Clamp limit to a sane range and offset to at least 0.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "After a removal, the list reloads with the old offset, and findMembers clamps it against the stale user_count. Removing the only member on the last page (e.g. the 51st with limit 50) requests offset 50 of 50 and shows an empty list until the admin clicks Previous. Step back a page when the offset reaches the new total.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/3": {
@@ -44957,6 +45677,38 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "Blocked email lookup compares the address case-sensitively and neither the lookup nor BlockedEmail normalizes case, so 'Bad@Spammers.org' bypasses a block on 'bad@spammers.org'; addresses should be downcased on lookup and when storing.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "should_block? looks like a pure predicate but increments match_count and saves on every call, and it is invoked from a validator, so repeated valid?/save calls on the same unsaved user inflate the statistics; the check should be read-only and the match recorded explicitly in the signup flow.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The domain regex in the whitelist branch is not anchored at the end of the domain, so 'bad@spamclub.com.attacker.net' matches the whitelisted 'spamclub.com' and bypasses the whitelist.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The same unanchored domain match in the blacklist branch (line 9) over-blocks, e.g. blacklisting 'spamclub.com' also rejects 'user@spamclub.community'.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Domain list is escaped only by gsub on '.' instead of Regexp.escape, and the domain should be compared by equality against the part after the last '@' rather than using a loose regex.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/5": {
@@ -45990,7 +46742,8 @@
         "source": "extracted"
       }
     ],
-    "revix": []
+    "revix": [],
+    "revix-v2": []
   },
   "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/6": {
     "augment": [
@@ -46988,6 +47741,20 @@
       },
       {
         "text": "The include hook is defined with the wrong name, so ActiveModelSerializers never calls it; the website.present? guard is dead and website_name is serialized as null for users without a website. The method should be renamed to include_website_name? with the trailing question mark",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "revix-v2": [
+      {
+        "text": "`include_website_name` is missing the trailing `?`, so ActiveModel::Serializer never calls it as the attribute's inclusion hook; users with no website still get `website_name: null` serialized instead of it being omitted. It should be renamed `include_website_name?`.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Domain comparison drops the first label and compares the rest, which treats unrelated sites under a multi-part public suffix as the same domain. For example, `mysite.co.uk` and `http://other.co.uk/page` both reduce to `co.uk`, so the full path is shown for a foreign domain. It should compare registrable domains instead of stripping one label.",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -49783,6 +50550,50 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "Stored XSS: `url` is interpolated unescaped into a single-quoted `href` in a `raw_html` post. Only the host of `embed_url` is checked, so a `'` in the query string on an allowed host can break out of the attribute and inject an event handler. The URL should be HTML-escaped in both the attribute and the link text.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Imported content is saved with `cook_method: raw_html`, so `Post#cook` returns it unsanitised. Feed items go through `CGI.unescapeHTML`, and the Readability whitelist in `import_remote` allows `href` without a scheme check. Scripts, event handlers or `javascript:` links in a feed or fetched page can run on the forum's origin. The contents should be sanitised before storing.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "`end if` turns the closing `end` into a trailing `if` modifier with no condition. Depending on how the template compiles, this is a syntax error or it takes the next output statement as the condition, so the header button renders out of order or only by accident. It should be a plain `<%- end %>`.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "If a feed item has no content element (e.g. an RSS feed with only `description`), `i.content` is nil and `.scrub` raises `NoMethodError`. This aborts the poll so later items are never imported, and it breaks `TopicRetriever`, which runs this job before its HTTP fallback. It should fall back to the description or skip the item.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Protocol-relative URLs such as `//cdn.example.com/page` match `start_with?('/')` and are rewritten to `http://host/cdn.example.com/page`, a broken link. The `img` branch at line 71 breaks CDN images the same way. `//` should be handled separately by prepending only the scheme.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "`discourseUrl.indexOf(e.origin)` is a substring test, not an origin check. A window at `http://forum.example.co` passes when `discourseUrl` is `http://forum.example.com/`, and can send resize messages that set the iframe height. `e.origin` should be compared for equality with the origin parsed from `discourseUrl`.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The test relies on `feed_polling_enabled` defaulting to false, so `poll_feed` is never called regardless of `feed_polling_url`, and it passes even if the URL guard is removed. The `embed_by_username` example at line 25 has the same flaw. Both should stub `feed_polling_enabled?` to true and give the other settings valid values.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/1": {
@@ -51332,6 +52143,32 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "Ruby has no method overloading, so the second `self.downsize` replaces the `max_width, max_height` version, making it dead code; callers still passing width and height separately break (four arguments take height as `opts` and `opts[:allow_animation]` fails, five arguments raise ArgumentError).",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The hard-coded 10 MB limit applies to every upload type although only images are downsized server-side; attachments above `max_attachment_size_kb` but under 10 MB pass the check and are uploaded in full before the server rejects them, while sites configured with a limit above 10 MB have valid files blocked in the browser.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The result of `OptimizedImage.downsize` is ignored although `convert_with` returns false on failure; for a corrupt or unsupported oversized image the file never shrinks, so the request synchronously runs the failing `convert` five times and then continues with the oversized file.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Shell command injection via the unvalidated `type` parameter: it is accepted without an allow-list in `uploads_controller.rb`, embedded in the Tempfile prefix, used for the downloaded file path in `file_helper.rb`, and then inserted unquoted into a backtick-executed command in `OptimizedImage.downsize`, allowing `$(...)` or backticks to be evaluated by the shell.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/2": {
@@ -52872,6 +53709,26 @@
       },
       {
         "text": "The unsubscribe action (topics_controller.rb) changes the user's TopicUser notification_level on a GET route, which protect_from_forgery does not cover. A third-party page can embed an <img> pointing at /t/slug/ID/unsubscribe and silently change a victim's notification level (CSRF). The state change should move to a non-GET request protected by a CSRF token or sit behind an explicit confirmation step.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "revix-v2": [
+      {
+        "text": "TopicUser.find_by(user_id: current_user.id, topic_id: params[:topic_id]) can return nil when no topic_users row exists, so calling tu.notification_level raises NoMethodError and causes a 500 error; should use TopicUser.change (which creates the row) or guard against nil",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The action changes the notification level on a plain GET request, so email link scanners, browser prefetch, or cross-site <img> tags can alter a logged-in user's topic settings without intent (CSRF-like/unsafe state change); should use a non-GET request from a confirmation page",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The GET action is not idempotent: the first visit drops a tracked topic to regular, and a refresh or second click mutes it; repeat visits should be harmless",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -54530,6 +55387,38 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "updateManyByCredentialId(this.credential.id, {}) passes an empty data object, so Prisma won't set @updatedAt. The call is likely a no-op and SelectedCalendar.updatedAt won't change. Set updatedAt explicitly or drop the call, since the cache status UI reads CalendarCache.updatedAt.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The cache timestamp is always formatted with the en-US locale while the surrounding text is translated. Non-US users see ambiguous dates like 7/8/25. Use the language from useLocale() (i18n.language) for Intl.DateTimeFormat.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "`sed -i ''` is BSD/macOS-only syntax. On GNU sed (Linux) it breaks, so an existing GOOGLE_WEBHOOK_URL is not updated, and the script has no error check and still prints a success message. Use a portable form such as `sed -i.bak ... && rm \"$ENV_FILE.bak\"`.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "credentialId: z.number() accepts values the Int column can't hold (1.5, -1, Infinity, 2147483648). The deleteCache handler passes them to prisma.credential.findFirst, which rejects the query, and with no try/catch the client gets a 500 instead of a 4xx. Use z.number().int().positive() or an int min/max range.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The deleteCache handler throws a plain Error when the credential is missing or belongs to another user. tRPC reports this as INTERNAL_SERVER_ERROR (500) instead of a caller error, unlike sibling handlers that use TRPCError. Throw a TRPCError with NOT_FOUND or FORBIDDEN and import TRPCError from @trpc/server.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/calcom/cal.com/pull/8330": {
@@ -55980,6 +56869,50 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "When a slot falls inside a same-day date override, the function returns true before the busy.every(...) check runs, so existing bookings and calendar events on override days are ignored and slots can be double booked. The override should only skip the working-hours check and then fall through to the busy check.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "workingHours.find rejects a slot if it is outside any one of the day's working-hour ranges instead of outside all of them. With split hours such as 09:00-12:00 and 13:00-17:00 the whole day shows no availability. It should reject only when no range contains the slot.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "dateOverrides.find returns false as soon as the slot is outside any single override on that date. With two override ranges on one day (e.g. 09:00-11:00 and 14:00-16:00) every slot is outside at least one, so the day has no availability. The slot should be accepted if it fits any of that day's overrides.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Two newly created Dayjs objects are compared with ===, which is always false, so the branch for a zero-length ('unavailable all day') override never runs and slots at that instant are reported as available. Use .isSame() or compare .valueOf().",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The end time is computed from slotStartTime so it always equals start, and the slot's real end is never checked against workingHour.endTime. A 30-minute slot at 10:45 passes for working hours ending at 11:00 even though it runs to 11:15. It should be derived from slotEndTime, handling slots that cross midnight.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The upper bound of the override only checks whether the slot starts after the override's end. A slot that starts exactly at the end, or starts before it and runs past it, is treated as within the override. It should check that slotEndTime is not after the override end.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "After the invitee timezone offset is added, only hour and minute are kept, so day changes are lost. A 09:00-17:00 override viewed by an invitee 10 hours ahead becomes startTime 19:00 and endTime 03:00, an inverted range yielding no valid slots. Ranges that cross midnight need to be split or carried across days.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/calcom/cal.com/pull/14943": {
@@ -56907,6 +57840,20 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "The `retryCount > 1` branch of the OR filter in the SMS cron has no `method` filter, unlike the other branch, which is limited to `WorkflowMethods.SMS`. Email or WhatsApp reminders with `retryCount` above 1 would be deleted by this job without any cleanup their own handlers may need. Add `method: WorkflowMethods.SMS` to this branch.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The `update` inside the `catch` block is unguarded. If it throws (reminder deleted by a cancellation or concurrent run, or the original error was a database failure), the exception escapes the loop and the remaining reminders in the batch are not scheduled. The original error is also never logged because `console.log` comes after the update. Log first, and wrap the update in its own try/catch or use `updateMany`.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/calcom/cal.com/pull/22345": {
@@ -57740,7 +58687,8 @@
         "line": null,
         "source": "extracted"
       }
-    ]
+    ],
+    "revix-v2": []
   },
   "https://github.com/calcom/cal.com/pull/11059": {
     "augment": [
@@ -60497,6 +61445,62 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "`statusText` is not a reliable success signal (it is empty over HTTP/2 and varies by server or proxy), so a successful 200 refresh with an empty reason phrase would throw an `HttpError` and break the Salesforce integration. Check `response.ok` instead.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "`parseRefreshTokenResponse` returns the whole `safeParse` result (`{ success, data }`) instead of the credentials, so `key` is saved to the database as `{ success: true, data: {...} }`. After the first Google token refresh the stored credential no longer matches `googleCredentialSchema` and the calendar connection breaks. Store `.data` instead.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Computed schema keys built from `schema.toString()` all yield \"[object Object]\", so both entries share one key and the second (`z.unknown().optional()`) overwrites the numeric check. The rule that the expiry property must be a number is not enforced, and `expires_in: \"soon\"` is accepted in the minimum schema path. Use an explicit validator instead.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "When credential syncing is active, `parseRefreshTokenResponse` validates against `minimumTokenResponseSchema`, which does not require `refresh_token`. Its fallback then sets `refresh_token` to the literal placeholder string \"refresh_token\". Callers (office365calendar, zoomvideo, googlecalendar) persist this value, so the stored credential is corrupted and the placeholder is later sent on subsequent refreshes. The fallback should preserve the existing credential's refresh_token instead of inventing a placeholder.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "In sync mode `refreshOAuthTokens` returns a raw fetch `Response`, but callers expect the SDK or axios result that `refreshFunction` returns. Google (`token.access_token`), Zoho CRM and Bigin (`tokenInfo.data.error`) read from an undefined `.data` and throw, and HubSpot treats the `Response` as a `HubspotToken` and gets no access token. The sync response should be parsed and normalised to the shape each caller expects.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The third argument of `refreshOAuthTokens` is `userId`, but `credentialId` is passed. In sync mode the endpoint receives a credential id as `calcomUserId`, so it finds no user or returns another user's token. Pass the credential's `userId` instead.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "`appStoreMetadata` is keyed by app directory name, not slug, and the `as keyof typeof` cast hides the mismatch. For apps whose slug differs from the directory (such as `google-calendar` and `msteams`), the lookup is undefined and the webhook returns 404 for a valid slug. Select `dirName` from the app record and index with that.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The refresh calls Salesforce directly instead of going through `refreshOAuthTokens`, so the configured sync endpoint is never used for Salesforce. It also runs every time a connection is created, even when the stored token is still valid, adding a network call and a credential write each time. Any token endpoint failure blocks the connection.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "`.parse()` throws a ZodError on invalid input (e.g. `userId: 1.5`, `userId: \"12\"`, or a missing `keys` field), producing an unhandled 500 instead of a 4xx validation error. Use `safeParse` and return 400/422 on failure, as the sibling `apps/web/pages/api/auth/setup.ts` does.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/calcom/cal.com/pull/7232": {
@@ -62199,6 +63203,20 @@
       },
       {
         "text": "The immediateDelete path cancels the SendGrid batch and returns without deleting or flagging the WorkflowReminder row, so reschedules from handleNewBooking leave rows with scheduled=true and cancelled null. The row should be deleted here as the other branches do.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "revix-v2": [
+      {
+        "text": "The try block wraps the whole reminder loop, so one rejected SendGrid cancel (e.g. a batch already sent but still selected by scheduledDate <= now + 1h) skips all remaining reminders. Prisma deletes are only awaited after the loop, so rows already cancelled in the run are not deleted either. The failing row is re-selected each run and keeps blocking others, so their emails still go out. Errors should be handled and rows deleted per reminder.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The immediateDelete branch cancels the SendGrid batch and returns without deleting the workflowReminder row or marking it cancelled. After a reschedule via handleNewBooking, the old booking's reminder remains in the database as scheduled: true with a dead referenceId, and the cron never cleans it up because it only selects cancelled: true. The row should be deleted after the cancel request succeeds.",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -64241,6 +65259,56 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "isTeamAdmin(...) && isTeamOwner(...) requires both checks, so only team owners pass. A team admin who is not an owner, the organizer or an attendee gets FORBIDDEN despite the variable being named isTeamAdminOrOwner. It should use ||.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The EventManager is built from the caller (ctx.user) and the caller's credentials, but the booking's calendar event belongs to the organizer. When a team owner or an attendee adds guests, the organizer's calendar credentials are missing, so the calendar update fails or is skipped. It should use booking.user and its credentials.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "blacklistedGuestEmails is lowercased but guest is compared as typed, so a blacklisted address submitted with different casing (e.g. Spam@x.com) bypasses the filter, is added to the booking and is emailed. guest should be lowercased before the includes check.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The blacklist is applied only when storing attendees (uniqueGuests), but the notification email is sent to the raw guests list. Blacklisted addresses and existing attendees still receive the invitation, bypassing BLACKLISTED_GUEST_EMAILS. It should pass uniqueGuests to sendAddGuestsEmails.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "uniqueGuests only filters against existing attendees, case-sensitively, and never dedupes within the request. Duplicate or case-differing emails create duplicate attendee rows and send duplicate emails. The server should normalize case and dedupe.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "isInvalidEmail is set to true and only reset by the Cancel button. The error stays visible while the user corrects emails, during a valid submit, and when the dialog is reopened after success or Escape-close. It should be cleared on value change, on successful validation, and on close.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The server schema (z.array(z.string().email())) accepts duplicate guest emails in one request, including case variants, and the handler never removes them. Both entries reach createMany and produce duplicate attendee rows. The client refine only guards the UI, not direct tRPC calls. The server needs a uniqueness refine on lowercased emails or a Set-based dedupe in the handler.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Any attendee of a booking, not only the organizer, can invite arbitrary email addresses, who then receive the full event details including the video-call meeting password, location and description. Sibling handlers use bookingsProcedure, which restricts access to the organizer or a collective member. The handler should use bookingsProcedure or drop the isAttendee branch.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/calcom/cal.com/pull/10600": {
@@ -66074,6 +67142,26 @@
       },
       {
         "text": "req.body.backupCode is not type-validated: a truthy non-string JSON value (e.g. 123 or an object) passes the truthiness check and then req.body.backupCode.replaceAll(\"-\", \"\") throws a TypeError, causing an unhandled 500 instead of a 400 validation error because the handler has no try/catch",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "revix-v2": [
+      {
+        "text": "Backup code consumption is not atomic: codes are read and decrypted, checked and nulled in memory, then written back in a separate update, so two concurrent login requests can reuse the same single-use backup code. Fix with a conditional compare-and-set update inside a transaction and reject the login if no row is updated.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "2FA is already enabled on the server when the DisplayBackupCodes step appears, but onEnable() runs only from the Close button. Dismissing via Escape or an outside click goes to onOpenChange, so the parent is never notified (the settings switch can stay stale) and resetState() is skipped. Dismissal on this step should go through the same logic as the Close button.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Backup code normalization only removes dashes and does not trim or lowercase the input. Codes are generated as lowercase hex, so uppercase input or input with surrounding whitespace fails with IncorrectBackupCode. Use .trim().toLowerCase() before replaceAll(\"-\", \"\"), and apply the same fix in apps/web/pages/api/auth/two-factor/totp/disable.ts line 61.",
         "path": null,
         "line": null,
         "source": "extracted"
@@ -68556,6 +69644,74 @@
         "line": null,
         "source": "extracted"
       }
+    ],
+    "revix-v2": [
+      {
+        "text": "mainHostDestinationCalendar is undefined when evt.destinationCalendar is empty or null, so the unguarded .integration access throws a TypeError for MeetLocationType; it should use mainHostDestinationCalendar?.integration",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "For non-calendar results (e.g. Zoom or other video apps), credentialId is always saved as undefined instead of result.credentialId, so the booking reference loses its link to the credential and later updates or deletes cannot look it up",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "In updateEvent, the branch runs only when externalCalendarId is falsy yet searches for a calendar whose externalId equals that falsy value, so it always yields undefined and no calendar id is sent, whereas the old code used the destination calendar",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "In deleteEvent, the find compares against the missing externalCalendarId and never matches, so deleting an event whose reference lacks the id no longer targets the destination calendar and can leave the event behind on a non-primary calendar",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "Destination calendars with a null credentialId never match the find, though createAllCalendarEvents supports them via an integration-type fallback, so the event is silently created on primary instead of the user's selected calendar",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The negation on IS_TEAM_BILLING_ENABLED was dropped, so slug is set when billing is enabled (org claims slug immediately instead of only requestedSlug) and omitted when billing is disabled (self-hosted orgs get no slug)",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "createEvent always takes the first destination calendar even though it is called once per host with that host's credential; for collective events a second host (e.g. Office 365 or Lark) posts to the main host's calendar id with their own token, so the request fails and no event is created",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "For collective events, the code filters each host's calendars by the main host's externalId, so a second host using CalDAV or Apple Calendar matches no calendar and no event is created without any error; the destination should be matched to the current credential",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "If neither the event type nor the organizer has a destination calendar, evt.destinationCalendar is null and the optional-chained push does nothing, silently dropping other hosts' destination calendars in a collective event",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The recurring-delete block now runs inside the loop over calendar references though it does not depend on the current reference, so deletes repeat per reference and can fail because the events are already gone; it should run once outside the loop",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "An empty or invalid dynamicUserList is thrown as a plain Error, which the catch block converts into HttpError 500 'Unable to load users', so a caller-caused failure becomes a 500 and regresses the previous behavior where an empty list returned [] and flowed into the `!users.length && eventType.userId` fallback",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
     ]
   },
   "https://github.com/calcom/cal.com/pull/8087": {
@@ -69943,6 +71099,38 @@
       },
       {
         "text": "Inside forEach(async ...), the code after 'await getCalendar' runs after forEach has returned. Entries for updated bookings are therefore pushed to the delete list after the surrounding code has started awaiting it, so those deletions can be skipped or left unawaited. Use for...of, as the else branch already does.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      }
+    ],
+    "revix-v2": [
+      {
+        "text": "`await getCalendar(credential)` inside `forEach(async ...)` makes each callback yield before pushing to `apiDeletes`. When a recurring booking is cancelled, the handler can await `apiDeletes` while it is still empty, so calendar deletions run untracked and their failures become unhandled rejections. Use `for...of` with `await`.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The `import()` calls run as soon as `appStore` is evaluated, so importing the module still loads every app package even if only one is used. This defeats on-demand loading. Store loader functions and call them at the lookup sites.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "`forEach` ignores the promises from the async callback, so `Reschedule` continues before the calendar and video deletions finish. Errors from `getCalendar` that the surrounding `try/catch` used to catch now become unhandled rejections, and external events can remain with no failure handled. Use `await Promise.all(bookingRefsFiltered.map(async ...))`.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "The async `forEach` callback is never awaited, so a failure in `getCalendar`, `deleteEvent` or `deleteMeeting` bypasses the surrounding `try/catch` and becomes an unhandled rejection. `Reschedule` also carries on before the external events are deleted. Use `await Promise.all(bookingRefsFiltered.map(async ...))`.",
+        "path": null,
+        "line": null,
+        "source": "extracted"
+      },
+      {
+        "text": "`forEach` does not wait for the async callback, so the reschedule mutation can finish before `getCalendar` resolves and the calendar or video deletion has started. Failures become unhandled rejections instead of reaching the caller, and stale external events may remain. Use `await Promise.all(bookingRefsFiltered.map(async ...))`.",
         "path": null,
         "line": null,
         "source": "extracted"

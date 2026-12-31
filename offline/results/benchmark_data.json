@@ -2096,6 +2096,49 @@
             "created_at": "2026-12-15T10:10:28Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "keycloak__keycloak__revix-v2__PR37429__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/keycloak__keycloak__revix-v2__PR37429__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "themes/src/main/resources-community/theme/base/account/messages/messages_lt.properties",
+            "line": 101,
+            "body": "**issue:** The Lithuanian `totpStep1` is now Italian (\"Installa una delle seguenti applicazioni sul tuo cellulare:\"), so Lithuanian users see an Italian instruction when setting up OTP. The same Italian string was pasted into `loginTotpStep1` in `login/messages/messages_lt.properties` (line 71). Replace both with a Lithuanian translation.",
+            "created_at": "2026-12-31T08:21:54Z"
+          },
+          {
+            "path": "themes/src/main/resources-community/theme/base/account/messages/messages_zh_CN.properties",
+            "line": 112,
+            "body": "**issue:** This is the Simplified Chinese (`zh_CN`) file, but the new `totpStep1` is in Traditional Chinese (\u624b\u6a5f, \u5b89\u88dd, \u61c9\u7528\u7a0b\u5f0f), unlike the surrounding entries. Use Simplified text, e.g. `\u5728\u60a8\u7684\u624b\u673a\u4e0a\u5b89\u88c5\u4ee5\u4e0b\u5e94\u7528\u7a0b\u5e8f\u4e4b\u4e00\uff1a`.",
+            "created_at": "2026-12-31T08:21:54Z"
+          },
+          {
+            "path": "misc/theme-verifier/src/main/java/org/keycloak/themeverifier/VerifyMessageProperties.java",
+            "line": 111,
+            "body": "**issue:** The prefix and suffix scans can overlap, which makes `substring` throw `StringIndexOutOfBoundsException` instead of reporting the illegal HTML. For example, a stray duplicate closing tag `<p>x</p></p>` sanitizes to `<p>x</p>`, giving `start == 8` and `end == 8`, so `sanitized.substring(8, 0)` crashes the verifier. Bound the suffix loop with `end < sanitized.length() - start && end < value.length() - start`.",
+            "created_at": "2026-12-31T08:21:54Z"
+          },
+          {
+            "path": "misc/theme-verifier/src/main/java/org/keycloak/themeverifier/VerifyMessageProperties.java",
+            "line": 145,
+            "body": "**issue:** `</?a[^>]*>` matches any tag starting with `a`, such as `<abbr>`, `<article>` or `<applet>`, not just anchors. If the English text contains the same tag, it is stripped before sanitizing and the disallowed element passes; otherwise it is misreported as a missing anchor. Require a boundary after the name, e.g. `</?a(\\s[^>]*)?>`.",
+            "created_at": "2026-12-31T08:21:54Z"
+          },
+          {
+            "path": "misc/theme-verifier/src/main/java/org/keycloak/themeverifier/VerifyMessageProperties.java",
+            "line": 70,
+            "body": "**suggestion:** The new read failures are thrown as unchecked RuntimeException instead of MojoExecutionException. verify() declares `throws MojoExecutionException` and the existing IO failure in the same method (line 53) already reports it that way, and ThemeVerifierMojo.execute() (line 51) only expects that checked type. An unreadable or missing English counterpart therefore escapes as a raw RuntimeException with a stack trace rather than a plugin execution error with the file name. Fix: have verifySafeHtml() declare `throws MojoExecutionException` and throw `new MojoExecutionException(\"unable to read file \" + file, e)` at lines 70 and 79, and call it from the existing try in verify(). Same change applies to the English-file read at line 79.",
+            "created_at": "2026-12-31T08:21:54Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `02f48f7` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:58:48Z"
+          }
+        ]
       }
     ]
   },
@@ -3891,6 +3934,37 @@
             "created_at": "2026-12-15T10:09:21Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "keycloak__keycloak__revix-v2__PR37634__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/keycloak__keycloak__revix-v2__PR37634__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/AssertEvents.java",
+            "line": 483,
+            "body": "**issue:** The grant check in `isAccessTokenId` can never fail, because it has two bugs. The grant shortcut sits at `substring(4, 6)`, so for `onrtac` `substring(3, 5)` yields `ta`, and the condition is also inverted (it returns false on a match). As a result, tokens with a wrong grant pass every event assertion; use `if (!items[0].substring(4, 6).equals(expectedGrantShortcut)) return false;`, since fixing only the negation would reject every valid ID.",
+            "created_at": "2026-12-31T08:21:16Z"
+          },
+          {
+            "path": "services/src/main/java/org/keycloak/protocol/oidc/encode/AccessTokenContext.java",
+            "line": 73,
+            "body": "**issue:** This null check passes `grantType` a second time instead of `rawTokenId`. A null `rawTokenId` is therefore accepted, and `encodeTokenId` would produce an ID ending in `:null`. Use `Objects.requireNonNull(rawTokenId, \"Null rawTokenId not allowed\")`.",
+            "created_at": "2026-12-31T08:21:16Z"
+          },
+          {
+            "path": "services/src/test/java/org/keycloak/protocol/oidc/encode/DefaultTokenContextEncoderProviderTest.java",
+            "line": 82,
+            "body": "**suggestion:** `testIncorrectGrantType` passes for the wrong reason. `ac` is not in the test's map, so `getGrantTypeByShortcut` calls the null `sessionFactory` and throws a `NullPointerException`, which `catch (RuntimeException)` swallows. The intended `IllegalArgumentException` branch for an unknown grant is never exercised; supply a session factory stub and catch only `IllegalArgumentException`.",
+            "created_at": "2026-12-31T08:21:16Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `daffb05` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:58:52Z"
+          }
+        ]
       }
     ]
   },
@@ -5602,6 +5676,25 @@
             "created_at": "2026-12-15T10:07:46Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "keycloak__keycloak__revix-v2__PR38446__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/keycloak__keycloak__revix-v2__PR38446__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "testsuite/integration-arquillian/servers/auth-server/services/testsuite-providers/src/main/java/org/keycloak/testsuite/federation/BackwardsCompatibilityUserStorage.java",
+            "line": 242,
+            "body": "**issue:** The model rebuilt with `createFromValues` never receives the ID generated in `updateCredential`, so `getCredentials` returns a recovery-codes credential with a null `getId()`, unlike the OTP credential. Any caller that manages or removes the credential by ID cannot address it. Call `model.setId(myUser.recoveryCodes.getId())` before adding it.",
+            "created_at": "2026-12-31T08:21:33Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `ce2dcc5` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:58:55Z"
+          }
+        ]
       }
     ]
   },
@@ -6951,6 +7044,19 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `62bf989` now. The findings will appear on this pull request when the review finishes.",
             "created_at": "2026-12-15T22:12:30Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "keycloak__keycloak__revix-v2__PR36882__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/keycloak__keycloak__revix-v2__PR36882__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `62bf989` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:58:41Z"
           }
         ]
       }
@@ -8803,6 +8909,31 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `1950a51` now. The findings will appear on this pull request when the review finishes.",
             "created_at": "2026-12-15T22:12:08Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "keycloak__keycloak__revix-v2__PR36880__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/keycloak__keycloak__revix-v2__PR36880__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "services/src/main/java/org/keycloak/services/resources/admin/permissions/AdminPermissions.java",
+            "line": 77,
+            "body": "**issue:** The whole removal listener is now guarded by the V1 flag `ADMIN_FINE_GRAINED_AUTHZ`, so it does nothing when only V2 is enabled. This PR lets V2 create a resource and permissions per client, but deleting that client no longer triggers any cleanup, leaving orphaned resources and permissions in the admin-permissions client. Add a V2 branch that removes the client's resource and its permission associations.",
+            "created_at": "2026-12-31T08:19:59Z"
+          },
+          {
+            "path": "services/src/main/java/org/keycloak/services/resources/admin/permissions/ClientPermissionsV2.java",
+            "line": 189,
+            "body": "**issue:** With ADMIN_FINE_GRAINED_AUTHZ_V2 enabled, GET /admin/realms/{realm}/clients/{id}/management/permissions reaches ClientResource.getManagementPermissions (ClientResource.java:710). That calls permissions.clients().isPermissionsEnabled(client), which on the V2 path is ClientPermissionsV2 (MgmtPermissionsV2.java:66) and throws UnsupportedOperationException (line 189). The caller gets a 500 instead of a reply saying permissions are disabled or enabled. The sibling UserPermissionsV2 has the same pattern, so this is a known WIP gap, but the endpoint is reachable with the flag on. Fix: implement isPermissionsEnabled for V2 (for example, return whether a resource for the client exists on the realm resource server), or have the endpoint branch on the V2 path, so the request does not end in a 500.",
+            "created_at": "2026-12-31T08:19:59Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `1950a51` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:58:39Z"
           }
         ]
       }
@@ -10685,6 +10816,31 @@
             "created_at": "2026-12-15T10:11:55Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "keycloak__keycloak__revix-v2__PR37038__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/keycloak__keycloak__revix-v2__PR37038__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "services/src/main/java/org/keycloak/services/resources/admin/permissions/GroupPermissionsV2.java",
+            "line": 70,
+            "body": "\ud83d\udd12 **issue (security, high):** GroupPermissionsV2.canManage() grants management when the caller holds either the VIEW or the MANAGE scope on the all-groups resource, because hasPermission returns true for any matching scope. A caller with only view-level group permission therefore passes requireManage(), which GroupsResource.addTopLevelGroup calls at line 181 to create or move top-level groups. canManage(group) at line 79 correctly requires MANAGE only, so this is inconsistent. Fix: use hasPermission(null, AdminPermissionsSchema.MANAGE).",
+            "created_at": "2026-12-31T08:19:31Z"
+          },
+          {
+            "path": "services/src/main/java/org/keycloak/services/resources/admin/permissions/GroupPermissionsV2.java",
+            "line": 122,
+            "body": "**issue:** `groupResource.getId()` is the authorization resource's internal ID, but `hasPermission` looks resources up with `findByName(server, groupId)`, and the group ID is stored as the resource name. The lookup misses and falls back to the all-groups resource, so `VIEW_MEMBERS`/`MANAGE_MEMBERS` grants on a specific group are ignored. When an all-groups grant does match, the set holds resource IDs that callers use as group IDs in `UserModel.GROUPS` and `getUsersCount`, giving wrong search results and counts; use `groupResource.getName()` for both the check and the `granted.add` call.",
+            "created_at": "2026-12-31T08:19:31Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `7355f05` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:58:44Z"
+          }
+        ]
       }
     ]
   },
@@ -12432,6 +12588,25 @@
             "created_at": "2026-12-15T22:12:44Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "keycloak__keycloak__revix-v2__PR33832__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/keycloak__keycloak__revix-v2__PR33832__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "authz/client/src/main/java/org/keycloak/authorization/client/util/crypto/AuthzClientCryptoProvider.java",
+            "line": 63,
+            "body": "**issue:** `getBouncyCastleProvider()` returns the provider of the JVM's default KeyStore type (normally a JDK provider such as SUN), not BouncyCastle. Any caller that uses the result to look up algorithms or register a security provider gets an unrelated provider, and failures surface later as missing algorithms. Return `null` as `WildFlyElytronProvider` does, or document clearly why the KeyStore provider is the intended value here.",
+            "created_at": "2026-12-31T08:17:45Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `79d11c4` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:58:35Z"
+          }
+        ]
       }
     ]
   },
@@ -13873,6 +14048,37 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `4def149` now. The findings will appear on this pull request when the review finishes.",
             "created_at": "2026-12-15T10:07:04Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "keycloak__keycloak__revix-v2__PR40940__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/keycloak__keycloak__revix-v2__PR40940__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "model/infinispan/src/main/java/org/keycloak/models/cache/infinispan/GroupAdapter.java",
+            "line": 275,
+            "body": "**issue:** When the group is deleted concurrently, `getSubGroupsCount()` now returns `null`, although callers of `GroupModel.getSubGroupsCount()` expect a count. Any caller that unboxes or compares the `Long` still gets an NPE, just further from the cause. Return `0L` for a group that no longer exists, or make sure every caller handles `null`.",
+            "created_at": "2026-12-31T08:24:49Z"
+          },
+          {
+            "path": "tests/base/src/test/java/org/keycloak/tests/admin/group/GroupTest.java",
+            "line": 157,
+            "body": "**issue:** The test asserts on `caughtExceptions` right after setting `deletedAll`, without joining the reader thread. A `groups()` request still in flight can fail after the assertion, so the test passes despite the error, and the thread can keep using the realm and admin client during teardown. Keep a reference to the thread and `join` it (with a timeout) before asserting.",
+            "created_at": "2026-12-31T08:24:49Z"
+          },
+          {
+            "path": "tests/base/src/test/java/org/keycloak/tests/admin/group/GroupTest.java",
+            "line": 155,
+            "body": "**issue:** If any `remove()` call above throws, `deletedAll` is never set to true. The non-daemon reader thread then loops forever, sending requests and adding exceptions to the list, which can disturb later tests or keep the JVM from exiting. Put the deletions in a `try` and set the flag in `finally`.",
+            "created_at": "2026-12-31T08:24:49Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `4def149` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:59:34Z"
           }
         ]
       }
@@ -15554,6 +15760,31 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `3214b18` now. The findings will appear on this pull request when the review finishes.",
             "created_at": "2026-12-15T22:13:10Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "keycloak__keycloak-greptile__revix-v2__PR1__20261231",
+        "pr_url": "https://github.com/code-review-benchmark/keycloak__keycloak-greptile__revix-v2__PR1__20261231/pull/1",
+        "review_comments": [
+          {
+            "path": "services/src/main/java/org/keycloak/authentication/authenticators/browser/UsernameForm.java",
+            "line": 47,
+            "body": "**issue:** `isConditionalPasskeysEnabled()` is called with no arguments, but the only method this PR adds is `isConditionalPasskeysEnabled(UserModel user)` in `UsernamePasswordForm`. No zero-argument overload is shown, so the `services` module will not compile. Either pass `context.getUser()` here or, better, drop the parameter from the helper so that it only checks whether passkeys are enabled.",
+            "created_at": "2026-12-31T07:46:08Z"
+          },
+          {
+            "path": "services/src/main/java/org/keycloak/authentication/authenticators/browser/UsernamePasswordForm.java",
+            "line": 161,
+            "body": "**issue:** The `user != null` condition disables passkeys on a normal first login, where no user has been selected yet. Both `authenticate()` and the error `challenge()` then skip `webauthnAuth.fillContextForm(context)`, although the old code called it precisely when the user was null. The initial login page loses the passkey conditional UI and the `webauth` form, which existing tests expect; remove the user check so passkeys work for both first login and re-authentication.",
+            "created_at": "2026-12-31T07:46:08Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `3214b18` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:43:48Z"
           }
         ]
       }
@@ -17263,6 +17494,49 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `3162ad6` now. The findings will appear on this pull request when the review finishes.",
             "created_at": "2026-12-15T22:19:34Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "sentry__sentry__revix-v2__PR93824__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/sentry__sentry__revix-v2__PR93824__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "src/sentry/spans/consumers/process/flusher.py",
+            "line": 254,
+            "body": "**issue:** Flusher processes are created through the `spawn` context, so they are `SpawnProcess` instances, which derive from `BaseProcess` and not from `multiprocessing.Process`. This check is therefore always False, and a process detected as hung is never killed before its replacement starts. If the old process recovers, both flush the same shards and can produce duplicate segments; check against `multiprocessing.context.SpawnProcess`, or call `kill()` on anything that isn't a thread.",
+            "created_at": "2026-12-31T08:26:44Z"
+          },
+          {
+            "path": "src/sentry/spans/consumers/process/flusher.py",
+            "line": 346,
+            "body": "**issue:** `isinstance(process, multiprocessing.Process)` is False for the `SpawnProcess` objects created by the spawn context, so `terminate()` never runs. A flusher still alive when the join timeout expires is left running after shutdown or rebalance, and now there can be several of them. Check for `multiprocessing.context.SpawnProcess` instead.",
+            "created_at": "2026-12-31T08:26:44Z"
+          },
+          {
+            "path": "src/sentry/spans/consumers/process/flusher.py",
+            "line": 341,
+            "body": "**issue:** Once the deadline has passed, this `break` leaves the loop before the remaining processes reach the `terminate()` step. If the first flusher or `next_step.join()` uses up the timeout, the later flushers are never terminated and can keep running after the strategy is closed. Skip only the waiting when time runs out, and still terminate every process.",
+            "created_at": "2026-12-31T08:26:44Z"
+          },
+          {
+            "path": "tests/sentry/spans/consumers/process/test_consumer.py",
+            "line": 62,
+            "body": "**issue:** `time.sleep` is monkeypatched to a no-op at the top of this test, so this call returns immediately and gives the flusher threads no time to process the drift change. The test still depends on thread scheduling and can be flaky, contrary to the comment. Wait on a real condition, or keep a reference to the original `sleep` before patching.",
+            "created_at": "2026-12-31T08:26:44Z"
+          },
+          {
+            "path": "src/sentry/spans/consumers/process/flusher.py",
+            "line": 60,
+            "body": "**suggestion:** A negative `--flusher-processes` value is accepted without validation and crashes at startup with an unhelpful error. The CLI option (consumers/__init__.py:432-437) is `type=int` with no minimum. With -1, `min(-1, n)` gives `num_processes = -1` at line 60. `range(-1)` is empty, so `process_to_shards_map` is `{}`. The loop at line 65-66 then computes `i % -1 == 0` and does `process_to_shards_map[0]`, which raises KeyError. The consumer dies with a KeyError instead of a clear validation error. Fix: reject values < 1 when parsing the option (e.g. `click.IntRange(min=1)`), or validate `max_processes` in `__init__` and raise ValueError with a message.",
+            "created_at": "2026-12-31T08:26:44Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `3162ad6` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:59:14Z"
           }
         ]
       }
@@ -19783,6 +20057,67 @@
             "created_at": "2026-12-15T22:19:46Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "sentry__sentry-greptile__revix-v2__PR5__20261231",
+        "pr_url": "https://github.com/code-review-benchmark/sentry__sentry-greptile__revix-v2__PR5__20261231/pull/1",
+        "review_comments": [
+          {
+            "path": "src/sentry/replays/endpoints/project_replay_summarize_breadcrumbs.py",
+            "line": 118,
+            "body": "**issue:** zip(error_ids, events.values()) pairs ids with data by position, but nodestore get_multi returns only the node ids it found. When any error's node is missing, every later error gets another error's title and message, and the data is not None filter cannot fix this. Look each error up by its node id instead.",
+            "created_at": "2026-12-31T07:51:35Z"
+          },
+          {
+            "path": "src/sentry/preprod/api/endpoints/organization_preprod_artifact_assemble.py",
+            "line": 81,
+            "body": "**suggestion:** analytics.record runs before the features.has gate below, so requests from orgs without the preprod-artifact-assemble feature still emit the assemble event. Move the record call after the feature check.",
+            "created_at": "2026-12-31T07:51:35Z"
+          },
+          {
+            "path": "src/sentry/replays/endpoints/project_replay_summarize_breadcrumbs.py",
+            "line": 70,
+            "body": "**suggestion:** The Snuba query for error IDs runs before the `enable_error_context` check, so requests with error fetching disabled still pay for it. Move the query inside the branch that needs `error_ids`.",
+            "created_at": "2026-12-31T07:51:35Z"
+          },
+          {
+            "path": "src/sentry/issues/endpoints/browser_reporting_collector.py",
+            "line": 52,
+            "body": "**issue:** The mutual-exclusion checks use truthiness, so a present value of `0` is treated as absent. `{\"age\": 0, \"timestamp\": 1700000000}` passes validation (validate_timestamp sees `initial_data.get(\"age\")` == 0 as falsy), and `{\"age\": 5, \"timestamp\": 0}` also passes (validate_age sees timestamp == 0 as falsy). Both reports carry both fields, which the error messages say must not happen. `timestamp` explicitly allows 0 (min_value=0), and `age` has no minimum, so 0 is a valid presence value. The fix is to test presence with `is not None` (or `\"age\" in self.initial_data`), as the sibling in src/sentry/api/serializers/rest_framework/organizationmemberinvite.py:148 does with `self.initial_data.get(\"orgRole\") is not None`.",
+            "created_at": "2026-12-31T07:51:35Z"
+          },
+          {
+            "path": "static/app/views/dashboards/widgetCard/chart.tsx",
+            "line": 167,
+            "body": "**issue:** When 'use-table-widget-visualization' is enabled, this renders TableWidgetVisualization with columns={[]} and an empty tableData, so the widget's real result.data, result.meta, columns, loading state and field renderers are never passed and flagged users see an empty table.",
+            "created_at": "2026-12-31T07:51:35Z"
+          },
+          {
+            "path": "static/app/views/dashboards/widgets/tableWidget/defaultTableCellRenderers.tsx",
+            "line": 35,
+            "body": "**suggestion:** Alignment is derived from `column.name`, which is the display label, not `column.key`. A custom-named column without a `type` (e.g. 'Count of Span Duration') loses its numeric right alignment. Pass `column.key` to `fieldAlignment`.",
+            "created_at": "2026-12-31T07:51:35Z"
+          },
+          {
+            "path": "static/app/views/explore/hooks/useTraceItemAttributeKeys.tsx",
+            "line": 61,
+            "body": "**suggestion:** `isLoading` is now `isFetching`, so every background refetch (time range, project or key change) reports loading. The previous hook exposed only the initial load via `result.isLoading`; keep that semantic here.",
+            "created_at": "2026-12-31T07:51:35Z"
+          },
+          {
+            "path": "static/app/views/performance/newTraceDetails/traceDrawer/details/span/eapSections/attributes.tsx",
+            "line": 67,
+            "body": "**issue:** Hidden attributes are only filtered when a search query is present, because the empty-query early return above skips this check. With an empty search, is_segment, project_id and received still render. Apply the HIDDEN_ATTRIBUTES filter before the search early return.",
+            "created_at": "2026-12-31T07:51:35Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `ea188e2` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:44:32Z"
+          }
+        ]
       }
     ]
   },
@@ -21727,6 +22062,43 @@
             "created_at": "2026-12-15T22:20:42Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "sentry__sentry-greptile__revix-v2__PR1__20261231",
+        "pr_url": "https://github.com/code-review-benchmark/sentry__sentry-greptile__revix-v2__PR1__20261231/pull/1",
+        "review_comments": [
+          {
+            "path": "src/sentry/api/paginator.py",
+            "line": 840,
+            "body": "**issue:** The audit log endpoint uses this paginator with `order_by=\"-datetime\"`, so `value` is a `datetime` and `math.floor`/`math.ceil` raises `TypeError`. Any `optimized_pagination=true` request from an authorized user that needs a cursor key from the results returns a 500. Convert to a scaled timestamp here and back to a datetime in `value_from_cursor`, as `DateTimePaginator` does, or subclass that paginator.",
+            "created_at": "2026-12-31T07:47:42Z"
+          },
+          {
+            "path": "src/sentry/api/paginator.py",
+            "line": 882,
+            "body": "**issue:** A cursor whose offset is negative, for example `1700000000:-1:0`, is accepted by Cursor.from_string because int(\"-1\") succeeds. With `optimized_pagination=true` and a superuser or global-access caller, line 877 takes the branch that sets start_offset = cursor.offset (negative) and slices queryset[-1:stop]. Django QuerySet slicing does not support negative indices and raises AssertionError, which is not caught here, so the request returns a 500 instead of a 400. The same happens for a negative offset with is_prev set, since line 884 keeps offset unchanged when cursor.is_prev is true. The fix is to reject cursor.offset < 0 with a ValueError or 400 in Cursor.from_string or in the paginator, and to drop the negative-slice branch.",
+            "created_at": "2026-12-31T07:47:42Z"
+          },
+          {
+            "path": "src/sentry/api/endpoints/organization_auditlogs.py",
+            "line": 71,
+            "body": "**issue:** `organization_context.member` is None when the requester has no membership, for example with an organization-level token, so `.has_global_access` raises `AttributeError` for non-superusers. This line runs on every request, so existing audit log calls without `optimized_pagination` also start returning 500. Guard against a None member and evaluate this only when the flag is set.",
+            "created_at": "2026-12-31T07:47:42Z"
+          },
+          {
+            "path": "src/sentry/api/paginator.py",
+            "line": 182,
+            "body": "**issue:** This shared paginator clamps negative offsets only for forward cursors, so a previous cursor such as `0:-5:1` still slices the queryset with a negative index and Django raises `ValueError`. Forward cursors with a negative offset now silently return the first page, while `build_cursor` still receives the unclamped cursor offset, so the next/prev links can be wrong. Validate the offset for both directions and correct the comment claiming the queryset handles these boundaries.",
+            "created_at": "2026-12-31T07:47:42Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `8ab8814` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:44:21Z"
+          }
+        ]
       }
     ]
   },
@@ -23207,6 +23579,25 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `26fed31` now. The findings will appear on this pull request when the review finishes.",
             "created_at": "2026-12-15T22:13:22Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "grafana__grafana__revix-v2__PR97529__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/grafana__grafana__revix-v2__PR97529__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "pkg/storage/unified/search/bleve.go",
+            "line": 137,
+            "body": "**issue:** `cacheMu` is now taken only for the final map write, so two concurrent `BuildIndex` calls for the same key (e.g. a search and a write event both missing the cache in `getOrCreateIndex`) both run the full build. The later write replaces the earlier index without closing it, dropping any updates applied to the first one, and file-backed builds collide on `bleve.New(dir)` for the same directory. Keep builds for different keys parallel, but de-duplicate per key (singleflight or a per-key lock) and re-check the cache before building.",
+            "created_at": "2026-12-31T08:15:26Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `26fed31` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:58:27Z"
           }
         ]
       }
@@ -24733,6 +25124,31 @@
             "created_at": "2026-12-15T22:18:39Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "sentry__sentry__revix-v2__PR80168__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/sentry__sentry__revix-v2__PR80168__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "src/sentry/incidents/grouptype.py",
+            "line": 11,
+            "body": "**issue:** `MetricAlertDetectorHandler` was a concrete no-op, but it now extends the abstract `StatefulDetectorHandler` with only `pass`, leaving `build_occurrence_and_event_data`, `get_dedupe_value`, `get_group_key_values` and the other abstract members unimplemented. When `Detector.detector_handler` instantiates it for a metric alert detector, Python raises `TypeError`, which aborts `process_detectors` instead of returning no results. Implement the members, or keep the no-op `DetectorHandler` until they exist.",
+            "created_at": "2026-12-31T08:25:32Z"
+          },
+          {
+            "path": "tests/sentry/workflow_engine/processors/test_detector.py",
+            "line": 537,
+            "body": "**issue:** The expected occurrence is built for group key `\"val1\"`, but the `DetectorEvaluationResult` that contains it uses `\"group_key\"`. The mock derives the occurrence fingerprint from the group key, so this expected result is internally inconsistent: it either fails to match the handler's output or hides a wrong fingerprint. Pass `\"group_key\"` here too.",
+            "created_at": "2026-12-31T08:25:32Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `8422030` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:59:08Z"
+          }
+        ]
       }
     ]
   },
@@ -26112,6 +26528,25 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `dcdcadb` now. The findings will appear on this pull request when the review finishes.",
             "created_at": "2026-12-15T22:19:14Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "sentry__sentry__revix-v2__PR80528__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/sentry__sentry__revix-v2__PR80528__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "src/sentry/monitors/logic/incident_occurrence.py",
+            "line": 168,
+            "body": "**issue:** `get_monitor_environment_context` copies the config and replaces `schedule_type` with its display value, but then returns the original `monitor_environment.monitor.config`. For any monitor with a `schedule_type`, the occurrence context therefore carries the raw stored value and the converted copy is discarded. This was carried over from `mark_failed.py`; return `config` here instead.",
+            "created_at": "2026-12-31T08:23:33Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `dcdcadb` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:59:11Z"
           }
         ]
       }
@@ -27617,6 +28052,25 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `9501091` now. The findings will appear on this pull request when the review finishes.",
             "created_at": "2026-12-15T22:19:24Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "sentry__sentry__revix-v2__PR77754__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/sentry__sentry__revix-v2__PR77754__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "src/sentry/integrations/services/assignment_source.py",
+            "line": 18,
+            "body": "**issue:** `queued: datetime = timezone.now()` is evaluated once, when the module is imported, not when an AssignmentSource is created. Every AssignmentSource built in a process therefore carries the same stale timestamp, which then goes into the outbound task payload via to_dict(). Use a default_factory (for example `field(default_factory=timezone.now)`) so each instance records its own queue time. Nothing reads `queued` today, so the impact is limited to the value being wrong.",
+            "created_at": "2026-12-31T08:22:16Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `9501091` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:59:05Z"
           }
         ]
       }
@@ -29333,6 +29787,61 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `9966ec5` now. The findings will appear on this pull request when the review finishes.",
             "created_at": "2026-12-15T22:19:03Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "sentry__sentry__revix-v2__PR95633__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/sentry__sentry__revix-v2__PR95633__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "src/sentry/remote_subscriptions/consumers/queue_consumer.py",
+            "line": 338,
+            "body": "**issue:** `close()` permanently shuts down the `FixedQueuePool`, but the factory creates that pool once and passes it to every strategy. After a rebalance, arroyo closes the strategy and calls `create_with_partitions()` again, so the new strategy submits to shut-down queues. `submit()` catches the resulting `queue.ShutDown` and marks each offset complete, so messages are committed without being processed; create a pool per strategy or leave its shutdown to the factory.",
+            "created_at": "2026-12-31T08:26:02Z"
+          },
+          {
+            "path": "src/sentry/remote_subscriptions/consumers/queue_consumer.py",
+            "line": 234,
+            "body": "**issue:** Setting `worker.shutdown = True` before the queues drain makes each worker leave its `while not self.shutdown` loop after the current item, so queued items are abandoned. This defeats `q.shutdown(immediate=False)` and the \"gracefully shutdown\" docstring. Shut down the queues and let workers exit on `queue.ShutDown` once they are empty.",
+            "created_at": "2026-12-31T08:26:02Z"
+          },
+          {
+            "path": "src/sentry/remote_subscriptions/consumers/queue_consumer.py",
+            "line": 337,
+            "body": "**issue:** The commit thread is stopped and joined before the queue pool shuts down, and no final commit follows. Work that finishes while the workers are being joined is never committed, so every restart or rebalance reprocesses those results. Drain the pool first, then commit the remaining committable offsets.",
+            "created_at": "2026-12-31T08:26:02Z"
+          },
+          {
+            "path": "src/sentry/remote_subscriptions/consumers/queue_consumer.py",
+            "line": 185,
+            "body": "**issue:** `queue.Queue()` has no `maxsize`, so `put()` never blocks and the strategy's documented \"natural backpressure when queues fill up\" never happens. If result processing falls behind Kafka consumption, decoded results and their messages accumulate in memory without limit. Bound the queues and have `submit()` apply backpressure.",
+            "created_at": "2026-12-31T08:26:03Z"
+          },
+          {
+            "path": "tests/sentry/uptime/consumers/test_results_consumer.py",
+            "line": 1922,
+            "body": "**issue:** This asserts that no commit happened, although the test is meant to show that errors don't block offset commits. It normally passes only because the check runs before the commit loop's one-second tick, and it can fail if setup or processing is slow. Wait for the commit and assert `committed_offsets[test_partition] == 102`.",
+            "created_at": "2026-12-31T08:26:03Z"
+          },
+          {
+            "path": "tests/sentry/remote_subscriptions/consumers/test_queue_consumer.py",
+            "line": 200,
+            "body": "**issue:** The workers are already running and the processor is almost instant, so they can drain all ten items before `get_stats()` is called. `total_items` is then 0 and the test fails intermittently. Block the processor on an event until the queue depth has been checked.",
+            "created_at": "2026-12-31T08:26:03Z"
+          },
+          {
+            "path": "tests/sentry/remote_subscriptions/consumers/test_queue_consumer.py",
+            "line": 312,
+            "body": "**suggestion:** `test_preserves_order_within_group` only checks that five results arrived, so it would still pass if they were processed out of order. All five messages also have identical decoded payloads, so the order cannot be observed. Give each message a distinct value and assert the processed sequence.",
+            "created_at": "2026-12-31T08:26:03Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `9966ec5` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:59:18Z"
           }
         ]
       }
@@ -31463,6 +31972,49 @@
             "created_at": "2026-12-15T22:20:18Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "sentry__sentry-greptile__revix-v2__PR2__20261231",
+        "pr_url": "https://github.com/code-review-benchmark/sentry__sentry-greptile__revix-v2__PR2__20261231/pull/1",
+        "review_comments": [
+          {
+            "path": "src/sentry/api/endpoints/organization_auditlogs.py",
+            "line": 71,
+            "body": "**issue:** `organization_context.member` can be None, for example for org auth tokens or integration tokens with no membership. For any such non-superuser caller, `.has_global_access` raises AttributeError and the endpoint returns a 500. The line runs on every request, so audit log access breaks even without `optimized_pagination`; guard for a missing member first.",
+            "created_at": "2026-12-31T07:47:39Z"
+          },
+          {
+            "path": "src/sentry/api/paginator.py",
+            "line": 840,
+            "body": "**issue:** The audit log endpoint uses this paginator with `order_by=\"-datetime\"`, so `value` is a `datetime` and `math.floor`/`math.ceil` raise TypeError. `build_cursor` calls this key on the results, so `optimized_pagination=true` returns a 500 once there are rows to build a cursor from. Convert to and from a timestamp in both `get_item_key` and `value_from_cursor`, as `DateTimePaginator` does.",
+            "created_at": "2026-12-31T07:47:39Z"
+          },
+          {
+            "path": "src/sentry/api/paginator.py",
+            "line": 882,
+            "body": "**issue:** Django querysets do not support negative slicing, contrary to the comment above. With advanced features enabled, a cursor with a negative offset makes `queryset[start_offset:stop]` raise ValueError and return a 500. Remove this branch, or reject or clamp negative offsets.",
+            "created_at": "2026-12-31T07:47:39Z"
+          },
+          {
+            "path": "src/sentry/api/paginator.py",
+            "line": 182,
+            "body": "**issue:** A user-supplied cursor with a negative offset and is_prev set passes through unchecked. For example, cursor \"0:-1:1\" parses (Cursor.from_string accepts int(\"-1\"), cursors.py:28) to offset=-1, is_prev=True. The clamp at line 182 only applies when is_prev is false, so start_offset stays -1 and stop = -1 + limit + 1. The call queryset[-1:stop] hits Django's \"Negative indexing is not supported\" assertion, which is not a ValueError, so get_cursor_from_request (base.py:508) does not turn it into a ParseError. The client gets a 500 instead of a 400. Fix: reject negative offsets when parsing the cursor, or clamp start_offset for is_prev as well.",
+            "created_at": "2026-12-31T07:47:39Z"
+          },
+          {
+            "path": "src/sentry/spans/buffer.py",
+            "line": 197,
+            "body": "**issue:** The `span-buf:s:` keys already in Redis are plain sets, but this change runs `zadd`, `zcard`, `zunionstore` and `zscan` on the same key names. During a deploy, any in-flight segment raises WRONGTYPE and fails the pipeline in the consumer or flusher until the old keys expire, and old and new consumers conflict during a rolling deploy. Use a new key prefix for the sorted sets, or plan a drain.",
+            "created_at": "2026-12-31T07:47:39Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `8ab8814` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:44:25Z"
+          }
+        ]
       }
     ]
   },
@@ -33504,6 +34056,37 @@
             "created_at": "2026-12-15T22:20:09Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "sentry__sentry-greptile__revix-v2__PR3__20261231",
+        "pr_url": "https://github.com/code-review-benchmark/sentry__sentry-greptile__revix-v2__PR3__20261231/pull/1",
+        "review_comments": [
+          {
+            "path": "src/sentry/api/endpoints/organization_events_stats.py",
+            "line": 221,
+            "body": "**issue:** The eligibility check uses the outer `dataset`, but the query runs against `scoped_dataset`, the argument passed to `_get_event_stats`. When the two differ, as in the dashboard-widget split path that calls this helper with another dataset, an errors query can miss upsampling, or a transactions query can be rewritten to `sum(sample_weight)`. Pass `scoped_dataset` to `is_errors_query_for_error_upsampled_projects`.",
+            "created_at": "2026-12-31T07:47:32Z"
+          },
+          {
+            "path": "src/sentry/api/helpers/error_upsampling.py",
+            "line": 137,
+            "body": "**issue:** This is a raw substring match, so `!event.type:error` and `event.type:error OR event.type:transaction` also count as error-focused. On the discover dataset with allowlisted projects, those queries have `count()` replaced by `sum(sample_weight)` over transactions or other non-error events, which gives wrong totals. Inspect the parsed `event.type` filter, including negation, instead of the query text.",
+            "created_at": "2026-12-31T07:47:32Z"
+          },
+          {
+            "path": "src/sentry/api/helpers/error_upsampling.py",
+            "line": 67,
+            "body": "**issue:** `invalidate_upsampling_cache` is never called, so changing the allowlist leaves the cached eligibility from line 38 in use for up to 60 seconds, and charts can switch between raw and upsampled counts late. It also needs the exact project combination used in each cache key, which an allowlist update does not know. Drop the cache, since it only wraps an `options.get` and a membership check, or wire up an invalidation scheme that works.",
+            "created_at": "2026-12-31T07:47:32Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `6ad6fe3` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:44:27Z"
+          }
+        ]
       }
     ]
   },
@@ -35020,6 +35603,31 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `7562f37` now. The findings will appear on this pull request when the review finishes.",
             "created_at": "2026-12-15T22:14:56Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "grafana__grafana__revix-v2__PR103633__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/grafana__grafana__revix-v2__PR103633__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "pkg/services/authz/rbac/cache.go",
+            "line": 31,
+            "body": "**issue:** `name` and `parent` are joined with `_`, which is a valid character in Grafana UIDs, so different resources can share a denial key. For example, name `a_b` in folder `c` and name `a` in folder `b_c` both end in `_a_b_c`. A cached denial for one then wrongly denies the other until the TTL expires, so use a separator that cannot appear in UIDs, or length-prefix or hash the parts.",
+            "created_at": "2026-12-31T08:13:30Z"
+          },
+          {
+            "path": "pkg/services/authz/rbac/service_test.go",
+            "line": 982,
+            "body": "**issue:** The comment says this entry allows access to prove the permission cache is not consulted, but the map value is `false`, so it does not grant access to `dash1`. The test therefore does not prove that the denial entry takes precedence over a cached allow. Set the value to `true`.",
+            "created_at": "2026-12-31T08:13:30Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `7562f37` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:57:57Z"
           }
         ]
       }
@@ -36900,6 +37508,37 @@
             "created_at": "2026-12-15T22:19:56Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "sentry__sentry__revix-v2__PR67876__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/sentry__sentry__revix-v2__PR67876__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "src/sentry/integrations/github/integration.py",
+            "line": 402,
+            "body": "\ud83d\udd12 **issue (security, high):** `pipeline.signature` is used as the OAuth `state`, but it is derived from the pipeline's configuration rather than being a per-session secret; the tests hardcode the same `9cae5e88...` value for different users and organizations. An attacker can therefore predict it and get a victim with an active pipeline to open a callback URL carrying the attacker's `code`, which passes the check on line 412 and binds the wrong GitHub identity. Generate a random state per flow, store it with `pipeline.bind_state`, and compare against that.",
+            "created_at": "2026-12-31T08:22:54Z"
+          },
+          {
+            "path": "src/sentry/integrations/github/integration.py",
+            "line": 482,
+            "body": "\ud83d\udd12 **issue (security, medium):** The GitHub identity check (github_authenticated_user must equal integration.metadata[\"sender\"][\"login\"]) only runs when an Integration row already exists for the installation_id. When Integration.DoesNotExist is raised at line 481-482, the flow returns pipeline.next_step() immediately, so the check is skipped. build_integration then fetches the installation from the GitHub API using the app credentials and creates the integration for the caller's organization, with no sender recorded (state.get(\"sender\") is falsy). An attacker who knows a victim's installation_id before the installation webhook creates the Integration row (the id is visible in the setup redirect URL) can therefore bind the victim's GitHub installation to the attacker's own Sentry organization without proving they are the installer. The window is the time between installation and webhook processing, so exploitation is narrow. Fix: run the github_authenticated_user comparison in the not-found case as well, for example by requiring the authenticated user to match the sender from the installation event before calling next_step, or by failing closed when no Integration exists and the sender is not yet known. Add a test for the case where no Integration exists.",
+            "created_at": "2026-12-31T08:22:54Z"
+          },
+          {
+            "path": "src/sentry/integrations/github/integration.py",
+            "line": 503,
+            "body": "**issue:** `integration.metadata[\"sender\"][\"login\"]` raises KeyError when an ACTIVE GitHub integration exists without a `sender` entry in its metadata. The repository treats `sender` as optional: installation.py:44 guards with `if \"sender\" not in integration.metadata`, and integration.py:376 reads it with `state.get(\"sender\")`. Such a KeyError escapes the dispatch as an unhandled 500 during installation instead of the intended error page. Fix: read it defensively, e.g. `sender = integration.metadata.get(\"sender\") or {}` and treat a missing login as a mismatch that calls `error(request, self.active_organization)`.",
+            "created_at": "2026-12-31T08:22:54Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `bb75657` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:59:01Z"
+          }
+        ]
       }
     ]
   },
@@ -38365,6 +39004,25 @@
             "created_at": "2026-12-15T22:12:56Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "keycloak__keycloak__revix-v2__PR32918__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/keycloak__keycloak__revix-v2__PR32918__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/organization/cache/OrganizationCacheTest.java",
+            "line": 381,
+            "body": "**issue:** The cleanup is registered for the literal alias `\"alias\"`, but the loop creates `idp-alias-\" + i`. Cleanup therefore targets a nonexistent IDP and the created providers are not removed by it, so they can leak into other tests that share the realm. Use the created alias here, and fix the same mistake at line 425 for `idp-alias-20`.",
+            "created_at": "2026-12-31T08:18:06Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `e944e2a` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:58:31Z"
+          }
+        ]
       }
     ]
   },
@@ -39684,6 +40342,25 @@
             "created_at": "2026-12-15T22:13:37Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "grafana__grafana__revix-v2__PR94942__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/grafana__grafana__revix-v2__PR94942__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "pkg/expr/reader.go",
+            "line": 195,
+            "body": "**issue:** `enableSqlExpressions` returns false on both branches, so `FlagSqlExpressions` has no effect, and the local `enabled` actually holds the negated flag (true when the feature is off). An operator who turns the toggle on still gets every SQL expression rejected, while the code reads as if the flag were honoured. If the hard disable is intended, drop the flag lookup and return the error directly in `ReadQuery`; otherwise fix the inverted logic.",
+            "created_at": "2026-12-31T08:14:32Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `f3317b3` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:58:25Z"
+          }
+        ]
       }
     ]
   },
@@ -40829,6 +41506,25 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `b1613e3` now. The findings will appear on this pull request when the review finishes.",
             "created_at": "2026-12-15T22:13:46Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "grafana__grafana__revix-v2__PR90939__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/grafana__grafana__revix-v2__PR90939__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "pkg/api/webassets/webassets.go",
+            "line": 48,
+            "body": "**issue:** The cache is not re-checked after the write lock is acquired. When several requests arrive on a cold cache, they all see `ret == nil` under the read lock, queue on `Lock()`, and then each reloads the assets one after another even though the first has already filled the cache. Re-check `entryPointAssetsCache` after `Lock()` when `cfg.Env != setting.Dev`, and return it if it is non-nil.",
+            "created_at": "2026-12-31T08:14:09Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `b1613e3` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:58:21Z"
           }
         ]
       }
@@ -42493,6 +43189,31 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `04cfa3b` now. The findings will appear on this pull request when the review finishes.",
             "created_at": "2026-12-15T22:13:56Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "grafana__grafana__revix-v2__PR80329__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/grafana__grafana__revix-v2__PR80329__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "pkg/services/cleanup/cleanup.go",
+            "line": 77,
+            "body": "**issue:** This changes the ticker for the whole cleanup service from 10 minutes to 1 minute, so every job it runs, not just annotation cleanup, is triggered ten times as often and adds database load. It is unrelated to the deadlock fix and looks like a leftover from local testing. Restore `time.Minute * 10` unless the change is intended.",
+            "created_at": "2026-12-31T08:15:10Z"
+          },
+          {
+            "path": "pkg/services/annotations/annotationsimpl/xorm_store.go",
+            "line": 611,
+            "body": "**suggestion:** Rebuilding `values` with `fmt.Sprintf` for each ID copies the whole accumulated string every time, so the work is quadratic in the batch size. On SQLite with a batch of about 32k IDs, that means gigabytes of copying and garbage per batch. Use a `strings.Builder`, or collect the IDs as strings and call `strings.Join` once.",
+            "created_at": "2026-12-31T08:15:10Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `04cfa3b` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:58:15Z"
           }
         ]
       }
@@ -44746,6 +45467,55 @@
             "created_at": "2026-12-15T22:14:07Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "grafana__grafana__revix-v2__PR90045__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/grafana__grafana__revix-v2__PR90045__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "pkg/apiserver/rest/dualwriter_mode3.go",
+            "line": 51,
+            "body": "**issue:** The legacy goroutine derives its timeout context from the request `ctx`, which is cancelled as soon as the handler returns the storage result. The background legacy create can then abort with `context canceled`, leaving legacy out of sync even though the client got a success. Detach first, e.g. `context.WithoutCancel(ctx)`, here and in the Delete (line 110), Update (line 135) and DeleteCollection (line 163) goroutines.",
+            "created_at": "2026-12-31T08:15:14Z"
+          },
+          {
+            "path": "pkg/apiserver/rest/dualwriter_mode3.go",
+            "line": 45,
+            "body": "**issue:** When `d.Storage.Create` fails, the error is recorded with `recordLegacyDuration`, although legacy was never called. Unified storage create failures therefore show up as legacy errors and are missing from the storage metric. Use `recordStorageDuration(true, ...)`.",
+            "created_at": "2026-12-31T08:15:14Z"
+          },
+          {
+            "path": "pkg/apiserver/rest/dualwriter_mode3.go",
+            "line": 129,
+            "body": "**issue:** When `d.Storage.Update` fails, the duration and error are recorded with `recordLegacyDuration`, although legacy was never called. Storage update errors are attributed to legacy and missing from the storage metric. Use `recordStorageDuration(true, ...)`.",
+            "created_at": "2026-12-31T08:15:14Z"
+          },
+          {
+            "path": "pkg/apiserver/rest/dualwriter_mode3.go",
+            "line": 166,
+            "body": "**issue:** The duration and error of the legacy `DeleteCollection` call are recorded with `recordStorageDuration`. Each call adds a second, wrong sample to the storage metric, and the legacy metric never sees this operation. Use `recordLegacyDuration`.",
+            "created_at": "2026-12-31T08:15:14Z"
+          },
+          {
+            "path": "pkg/apiserver/rest/dualwriter_mode3.go",
+            "line": 106,
+            "body": "**issue:** On a successful delete, `name` is passed where every other call passes `options.Kind`. The kind label then holds the object name, so each deleted object creates a new metric series and successful deletes cannot be aggregated by kind. Pass `options.Kind`.",
+            "created_at": "2026-12-31T08:15:14Z"
+          },
+          {
+            "path": "pkg/apiserver/rest/dualwriter_mode3.go",
+            "line": 139,
+            "body": "**issue:** Legacy now gets the original `objInfo` and recomputes the update against its own old copy, whereas the previous code passed the object that Storage had stored. If the two copies differ, a patch can produce different content in legacy, or a resourceVersion from unified storage can fail against it. Wrap the storage result `res` in `updateWrapper` as before.",
+            "created_at": "2026-12-31T08:15:14Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `e369f24` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:58:18Z"
+          }
+        ]
       }
     ]
   },
@@ -46536,6 +47306,49 @@
             "created_at": "2026-12-15T09:57:53Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "grafana__grafana__revix-v2__PR106778__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/grafana__grafana__revix-v2__PR106778__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "public/app/features/alerting/unified/rule-list/FilterView.tsx",
+            "line": 157,
+            "body": "**issue:** The `key={key}` prop was dropped when `GrafanaRuleLoader` was replaced by `GrafanaRuleListItem`, although this element is still returned from a list map. React will warn about missing keys and reconcile rows by index, so when results change, row state (open menus, drawers, modals) can end up attached to the wrong rule. Pass `key={key}` again.",
+            "created_at": "2026-12-31T08:13:47Z"
+          },
+          {
+            "path": "public/app/features/alerting/unified/hooks/useAbilities.ts",
+            "line": 309,
+            "body": "**issue:** When `rule` is undefined (`AlertRuleMenu` passes `skipToken` for data source rules), `loading` is false, so `MaybeSupported` becomes `AlwaysSupported` and Duplicate is reported as supported for anyone with the Grafana rule create permission. `AlertRuleMenu` ORs this into `canDuplicate`, so Duplicate shows up for Mimir/Prometheus rules even when the ruler check denies it. Return `NotSupported` when there is no rule.",
+            "created_at": "2026-12-31T08:13:47Z"
+          },
+          {
+            "path": "public/app/features/alerting/unified/hooks/useAbilities.ts",
+            "line": 324,
+            "body": "**issue:** ModifyExport, Pause, Restore and DeletePermanently are now gated on `isAlertingRule`, while the ruler-based hook allowed them for any Grafana-managed rule via `rulerRuleType.grafana.rule(rule)`. The list view now passes only `promRule`, so Grafana recording rules lose Export and Pause in their More menu. Gate these on the rule being Grafana-managed and keep the alerting-only check for Silence.",
+            "created_at": "2026-12-31T08:13:47Z"
+          },
+          {
+            "path": "public/app/features/alerting/unified/hooks/useAbilities.ts",
+            "line": 245,
+            "body": "**issue:** `useAllAlertRuleAbilities` used to call `isFederatedRuleGroup(rule.group)`, but it now delegates to this hook, where `isFederated` is hardcoded to `false`. Federated Mimir rules shown through the `CombinedRule` path are therefore no longer immutable, and Edit and Delete are offered for them. Pass the federated status through from the combined rule's group.",
+            "created_at": "2026-12-31T08:13:47Z"
+          },
+          {
+            "path": "public/app/features/alerting/unified/rule-list/GrafanaRuleListItem.tsx",
+            "line": 40,
+            "body": "**issue:** The previous implementation built this link with `{ returnTo }` from `createReturnTo()`, and the new one drops it. Opening a Grafana rule from a filtered list and then using the view page's back link no longer returns the user to the list with its filters.",
+            "created_at": "2026-12-31T08:13:47Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `8df8503` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:58:02Z"
+          }
+        ]
       }
     ]
   },
@@ -47863,6 +48676,25 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `1cab414` now. The findings will appear on this pull request when the review finishes.",
             "created_at": "2026-12-15T22:14:35Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "grafana__grafana__revix-v2__PR107534__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/grafana__grafana__revix-v2__PR107534__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "public/app/plugins/datasource/loki/shardQuerySplitting.ts",
+            "line": 49,
+            "body": "**suggestion:** The empty-`expr` filter now runs on the raw query, before interpolation. A target such as `$selector` whose variable resolves to an empty string passes the filter and reaches `splitQueriesByStreamShard` with an empty `expr`, whereas the previous order dropped it. Run the `query.expr` filter after the `.map(...)`, or repeat it there.",
+            "created_at": "2026-12-31T08:10:45Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `1cab414` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:58:04Z"
           }
         ]
       }
@@ -49640,6 +50472,43 @@
             "created_at": "2026-12-16T22:20:44Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "grafana__grafana__revix-v2__PR79265__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/grafana__grafana__revix-v2__PR79265__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "pkg/services/anonymous/anonimpl/anonstore/database.go",
+            "line": 115,
+            "body": "**issue:** The count check and the later insert are separate, unsynchronised statements. When several new devices arrive at once (or on different Grafana instances) near the limit, each can read `count < deviceLimit` and insert, so the configured limit is exceeded. Enforce it atomically, in a suitably locked transaction or a conditional insert, or document the limit as approximate.",
+            "created_at": "2026-12-31T08:14:33Z"
+          },
+          {
+            "path": "pkg/services/anonymous/anonimpl/client.go",
+            "line": 44,
+            "body": "**suggestion:** `TagDevice` now runs synchronously on the request context, and the previous 2-minute timeout and panic recovery are gone. Each request that misses the local cache waits on the device write (plus a count query when a limit is set), so a slow or locked database delays anonymous page loads even when `device_limit` is 0. Consider keeping tagging in the background when no limit is configured, and bounding the synchronous path with a short timeout.",
+            "created_at": "2026-12-31T08:14:33Z"
+          },
+          {
+            "path": "pkg/services/anonymous/anonimpl/client.go",
+            "line": 45,
+            "body": "**issue:** The limit may only be enforced on a device's first request. `tagDeviceUI` (not shown in this diff) appears to put the device key in `localCache` before calling the store; if so, a rejected device hits the cache on its next request, `TagDevice` returns nil, and it is authenticated until the entry expires (29 minutes). Cache the rejection, or remove the key when `ErrDeviceLimitReached` is returned.",
+            "created_at": "2026-12-31T08:14:33Z"
+          },
+          {
+            "path": "pkg/services/anonymous/anonimpl/anonstore/database.go",
+            "line": 115,
+            "body": "\ud83d\udd12 **issue (security, medium):** Denial of service against anonymous access: the device ID comes from the client-controlled X-Grafana-Device-Id header (impl.go:119) and no credential is needed. An unauthenticated attacker can send many distinct random IDs, which fills the 30-day count checked at database.go:115. Once count >= deviceLimit, client.go:46 returns ErrDeviceLimitReached and every new anonymous visitor is refused until the attacker's rows age out (up to 30 days, since they are never updated). Before this change, anonymous sessions were never refused for device count, so this lockout is new. Suggested mitigation: rate-limit or validate the device ID (for example, a server-issued or signed ID), or avoid hard-refusing login when the cap is hit.",
+            "created_at": "2026-12-31T08:14:33Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `bbd8c50` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:58:11Z"
+          }
+        ]
       }
     ]
   },
@@ -50929,6 +51798,25 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `ecfa17b` now. The findings will appear on this pull request when the review finishes.",
             "created_at": "2026-12-15T10:02:29Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "discourse__discourse-graphite__revix-v2__PR9__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/discourse__discourse-graphite__revix-v2__PR9__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "app/controllers/application_controller.rb",
+            "line": 159,
+            "body": "**issue:** Fallback locales are only loaded here, in the controller's `set_locale`, while `I18n.translate` still lazily loads only `config.locale`. Code that translates outside a request (Sidekiq jobs, mailers, rake tasks) or switches `I18n.locale` later can consult a fallback locale whose YAML was never loaded in that process, so a missing key gives \"translation missing\" instead of the site-default or English text. Consider loading the whole fallback chain from the `translate` path in `translate_accelerator.rb`.",
+            "created_at": "2026-12-31T08:09:33Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `ecfa17b` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:57:55Z"
           }
         ]
       }
@@ -52303,6 +53191,19 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `303cdc2` now. The findings will appear on this pull request when the review finishes.",
             "created_at": "2026-12-15T22:14:46Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "grafana__grafana__revix-v2__PR76186__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/grafana__grafana__revix-v2__PR76186__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `303cdc2` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:58:08Z"
           }
         ]
       }
@@ -54965,6 +55866,79 @@
             "created_at": "2026-12-15T22:20:52Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "discourse__discourse-graphite__revix-v2__PR10__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/discourse__discourse-graphite__revix-v2__PR10__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "db/migrate/20150818190757_create_embeddable_hosts.rb",
+            "line": 11,
+            "body": "**issue:** `execute(...)[0]['id']` raises when the query returns no rows. That happens on any site where `embed_category` was never set (its default is empty) or no longer matches a category name, so the migration aborts and the `category_id == 0` fallback is never reached. Check `cmd_tuples > 0` before indexing, and do the same for the `uncategorized_category_id` lookup on line 15.",
+            "created_at": "2026-12-31T08:06:05Z"
+          },
+          {
+            "path": "db/migrate/20150818190757_create_embeddable_hosts.rb",
+            "line": 25,
+            "body": "**issue:** Hosts are copied verbatim from the old setting, which accepted values like `http://eviltrout.com` or `https://example.com/1234`. The raw INSERT bypasses the model's `before_validation` cleanup, and `record_for_host` compares against the bare `uri.host`, so these migrated entries never match and embedding stops working after the upgrade. Strip the scheme and path (and whitespace) before inserting.",
+            "created_at": "2026-12-31T08:06:05Z"
+          },
+          {
+            "path": "db/migrate/20150818190757_create_embeddable_hosts.rb",
+            "line": 25,
+            "body": "\ud83d\udd12 **issue (security, low):** `h` comes from an admin-entered setting and is interpolated into the SQL without escaping. A value containing a single quote breaks the INSERT and aborts the migration, or injects arbitrary SQL. Use `quote(h)` or a sanitized statement.",
+            "created_at": "2026-12-31T08:06:05Z"
+          },
+          {
+            "path": "app/controllers/admin/embeddable_hosts_controller.rb",
+            "line": 10,
+            "body": "**issue:** If the id no longer exists (e.g. another admin already deleted the host), `where(...).first` returns nil and `save_host(nil)` raises NoMethodError, giving a 500 instead of a 404. `destroy` has the same problem on line 15. Use `EmbeddableHost.find(params[:id])` in both.",
+            "created_at": "2026-12-31T08:06:05Z"
+          },
+          {
+            "path": "app/models/embeddable_host.rb",
+            "line": 6,
+            "body": "**issue:** When `host` is nil (e.g. a create request without a `host` param), `self.host.sub!` raises NoMethodError inside `before_validation`. The caller gets a 500 instead of the format validation error. Guard the substitutions against a nil host.",
+            "created_at": "2026-12-31T08:06:05Z"
+          },
+          {
+            "path": "app/models/embeddable_host.rb",
+            "line": 17,
+            "body": "**issue:** Only the column is lowercased, not the incoming value: Ruby's `URI(...).host` preserves case, so an embed URL like `http://EvilTrout.com/x` does not match a stored `eviltrout.com`. Compare against `host.downcase`.",
+            "created_at": "2026-12-31T08:06:05Z"
+          },
+          {
+            "path": "app/models/embeddable_host.rb",
+            "line": 2,
+            "body": "**issue:** The regex requires a TLD of 2 to 5 letters, so valid hosts such as `example.museum` or `blog.technology`, as well as `localhost` and IP addresses, are rejected. The old setting's matcher had no such limit, so migrated entries like these can no longer be edited or re-added. Relax the TLD length limit.",
+            "created_at": "2026-12-31T08:06:05Z"
+          },
+          {
+            "path": "app/assets/javascripts/admin/components/embeddable-host.js.es6",
+            "line": 38,
+            "body": "**issue:** If the admin saves without choosing a category, `categoryId` is empty and the server falls back to the uncategorized category. The client still looks up its own empty `categoryId`, so `host.category` becomes undefined and the row shows no category until reload. Use the `category_id` the server returned.",
+            "created_at": "2026-12-31T08:06:06Z"
+          },
+          {
+            "path": "test/javascripts/models/store-test.js.es6",
+            "line": 111,
+            "body": "**suggestion:** The test requests fruit 2 (banana, `color_ids: [3]`), but the `/fruits/:id` mock always returns `fruits[0]`, so the assertions for colors 1 and 2 actually check apple. The test would fail if the mock were corrected to honour the id. Request id 1, or make the mock look up the requested fruit.",
+            "created_at": "2026-12-31T08:06:06Z"
+          },
+          {
+            "path": "app/assets/javascripts/discourse/models/store.js.es6",
+            "line": 198,
+            "body": "**issue:** For a *_ids key, each id goes through _lookupSubType, which returns undefined when the id is not in the root collection (lines 180-186 have no else/return fallback), and the map keeps those undefined entries. An id that is missing from the embedded payload, or a category id that Discourse.Category.findById cannot find, therefore produces an undefined item in the hydrated array. Code that iterates the array then gets undefined items. Fix: filter the result, e.g. `.map(...).filter(Boolean)`, before assigning it.",
+            "created_at": "2026-12-31T08:06:06Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `d1c6918` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:57:24Z"
+          }
+        ]
       }
     ]
   },
@@ -56713,6 +57687,49 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `d38c4d5` now. The findings will appear on this pull request when the review finishes.",
             "created_at": "2026-12-15T22:21:12Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "discourse__discourse-graphite__revix-v2__PR7__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/discourse__discourse-graphite__revix-v2__PR7__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "app/assets/stylesheets/desktop/topic-post.scss",
+            "line": 291,
+            "body": "**issue:** The light-theme value of this bold link changed from `$lightness: 30%` to `70%`, so on light themes it becomes a pale, low-contrast grey, and the dark branch is swapped to 30% as well. Every other conversion keeps the original value, so this looks like an accidental inversion. It should be `dark-light-choose(scale-color($primary, $lightness: 30%), scale-color($secondary, $lightness: 70%))`.",
+            "created_at": "2026-12-31T08:08:44Z"
+          },
+          {
+            "path": "app/assets/stylesheets/mobile/topic-post.scss",
+            "line": 182,
+            "body": "**issue:** The light-theme color of this `h3` changed from `$lightness: 20%` to `50%`, so the heading is noticeably fainter on light themes and now has the same color as the `h4` below it. The equivalent desktop `h3` keeps 20%/80%. Use `scale-color($primary, $lightness: 20%)` and `scale-color($secondary, $lightness: 80%)` here too.",
+            "created_at": "2026-12-31T08:08:44Z"
+          },
+          {
+            "path": "app/assets/stylesheets/desktop/user.scss",
+            "line": 522,
+            "body": "**issue:** The light-theme value for `.name` changed from `$lightness: 30%` to `50%`, which lightens the name on light themes and makes it the same color as `.title` below. Keep 30% for `$primary` and use 70% for `$secondary`, as `.name` in `common/base/user.scss` does.",
+            "created_at": "2026-12-31T08:08:44Z"
+          },
+          {
+            "path": "app/assets/stylesheets/mobile/user.scss",
+            "line": 497,
+            "body": "**issue:** The light-theme value for `.name` changed from `$lightness: 30%` to `50%`, so on mobile light themes the name is fainter and no longer distinct from `.title`. Keep 30% for `$primary` and use 70% for `$secondary`.",
+            "created_at": "2026-12-31T08:08:44Z"
+          },
+          {
+            "path": "app/assets/stylesheets/mobile/modal.scss",
+            "line": 102,
+            "body": "**issue:** The values for `.custom-message-length` are inverted: the light-theme lightness went from `70%` to `30%`, so this subtle hint becomes much darker on light themes and overly prominent on dark ones. The same selector in `desktop/modal.scss` uses 70%/30%. Use `scale-color($primary, $lightness: 70%)` and `scale-color($secondary, $lightness: 30%)` here.",
+            "created_at": "2026-12-31T08:08:44Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `d38c4d5` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:57:48Z"
           }
         ]
       }
@@ -59245,6 +60262,49 @@
             "created_at": "2026-12-15T22:21:01Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "discourse__discourse-graphite__revix-v2__PR8__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/discourse__discourse-graphite__revix-v2__PR8__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "app/assets/javascripts/admin/controllers/admin-group.js.es6",
+            "line": 13,
+            "body": "**issue:** totalPages is computed as Math.floor(user_count / limit) + 1, so when user_count is an exact multiple of limit it is one too high. Example: user_count = 50 with limit = 50 (the default in group.js line 10) gives totalPages = 2, while there is only one page. On page 1, showingLast stays false, so 'next' is enabled. Clicking it sets offset to min(0+50, 50) = 50 (line 33), and findMembers requests offset 50, which returns an empty page. Fix: use Math.ceil(user_count / limit), which also gives 0 for user_count 0 and keeps the existing guard correct.",
+            "created_at": "2026-12-31T08:12:00Z"
+          },
+          {
+            "path": "app/controllers/admin/groups_controller.rb",
+            "line": 73,
+            "body": "**issue:** `group.add(user)` runs without checking whether the user is already a member. Submitting an existing member, or the same username twice, tries to insert a duplicate `group_users` row, which either fails the request with a uniqueness error (500) or leaves a duplicate membership. This is easy to trigger because the input is not cleared after a successful add; skip users who are already in the group.",
+            "created_at": "2026-12-31T08:12:00Z"
+          },
+          {
+            "path": "app/assets/javascripts/discourse/templates/group/members.hbs",
+            "line": 6,
+            "body": "**issue:** The public group page now renders only the first page returned by `findMembers()` (50 users) and has no paging controls. Custom groups previously listed every member and automatic groups up to 200, so members past the 50th can no longer be reached here. Add paging or load-more to this page.",
+            "created_at": "2026-12-31T08:12:00Z"
+          },
+          {
+            "path": "app/controllers/groups_controller.rb",
+            "line": 22,
+            "body": "**issue:** `limit` and `offset` come straight from the request with no bounds. A negative value reaches SQL and causes a 500, and a huge `limit` makes the server load and serialize the whole group in one request. Clamp `limit` to a sane range and `offset` to at least 0.",
+            "created_at": "2026-12-31T08:12:00Z"
+          },
+          {
+            "path": "app/assets/javascripts/discourse/models/group.js",
+            "line": 47,
+            "body": "**issue:** After a removal, the list reloads with the old `offset`, and `findMembers` clamps it against the stale `user_count`. Removing the only member on the last page (e.g. the 51st with a limit of 50) requests offset 50 of 50, so the admin sees an empty list until they click Previous. Step back a page when the offset reaches the new total.",
+            "created_at": "2026-12-31T08:12:00Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `060cda7` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:57:51Z"
+          }
+        ]
       }
     ]
   },
@@ -61067,6 +62127,37 @@
             "created_at": "2026-12-15T22:21:43Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "discourse__discourse-graphite__revix-v2__PR3__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/discourse__discourse-graphite__revix-v2__PR3__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "app/models/blocked_email.rb",
+            "line": 12,
+            "body": "\ud83d\udd12 **issue (security, medium):** The lookup compares the email exactly as typed, and neither this method nor `BlockedEmail` normalizes case. With `bad@spammers.org` blocked, signing up as `Bad@Spammers.org` finds no record and passes, although it reaches the same mailbox. Downcase the address both here and when storing blocked entries.",
+            "created_at": "2026-12-31T08:07:30Z"
+          },
+          {
+            "path": "app/models/blocked_email.rb",
+            "line": 14,
+            "body": "**suggestion:** `should_block?` reads like a pure predicate but increments `match_count` and saves on every call, and it is called from a validator. Any repeated `valid?`/`save` on the same unsaved user counts one signup attempt several times, so the statistics are inflated. Keep the check read-only and record the match explicitly from the signup flow.",
+            "created_at": "2026-12-31T08:07:30Z"
+          },
+          {
+            "path": "lib/validators/email_validator.rb",
+            "line": 20,
+            "body": "\ud83d\udd12 **issue (security, high):** The domain regex is not anchored at the end of the domain. With email_domains_whitelist = \"spamclub.com\", the value \"bad@spamclub.com.attacker.net\" matches `@(spamclub\\.com)` and is accepted, so the whitelist can be bypassed by appending any suffix to an allowed domain. The same unanchored match in the blacklist branch (line 9) over-blocks: blacklisting \"spamclub.com\" also rejects \"user@spamclub.community\". Fix: anchor the domain, e.g. `Regexp.new(\"@(#{domains})\\\\z\", true)` or better, compare the part after the last '@' for equality with each listed domain (and use Regexp.escape instead of only gsub on '.').",
+            "created_at": "2026-12-31T08:07:30Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `5f8a130` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:57:34Z"
+          }
+        ]
       }
     ]
   },
@@ -62464,6 +63555,19 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\n`5b22931` has already been reviewed, so there is nothing new to look at. Push more commits and ask again with `@revix-ai-review review`.",
             "created_at": "2026-12-15T22:21:31Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "discourse__discourse-graphite__revix-v2__PR5__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/discourse__discourse-graphite__revix-v2__PR5__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `5b22931` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:57:41Z"
           }
         ]
       }
@@ -63901,6 +65005,31 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `267d8be` now. The findings will appear on this pull request when the review finishes.",
             "created_at": "2026-12-15T22:21:23Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "discourse__discourse-graphite__revix-v2__PR6__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/discourse__discourse-graphite__revix-v2__PR6__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "app/serializers/user_serializer.rb",
+            "line": 153,
+            "body": "**issue:** `include_website_name` is missing the trailing `?`, so ActiveModel::Serializer never calls it as the attribute's inclusion hook. For users with no website, `website_name: null` is still serialized instead of being omitted. Rename it to `include_website_name?`.",
+            "created_at": "2026-12-31T08:07:49Z"
+          },
+          {
+            "path": "app/serializers/user_serializer.rb",
+            "line": 146,
+            "body": "**issue:** Dropping the first label and comparing the rest treats unrelated sites under a multi-part public suffix as the same domain. With the instance at `mysite.co.uk` and a website of `http://other.co.uk/page`, both sides reduce to `co.uk`, so the full path is shown for a foreign domain. Compare registrable domains instead of stripping one label.",
+            "created_at": "2026-12-31T08:07:49Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `267d8be` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:57:45Z"
           }
         ]
       }
@@ -66923,6 +68052,61 @@
             "created_at": "2026-12-15T10:03:27Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "discourse__discourse-graphite__revix-v2__PR4__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/discourse__discourse-graphite__revix-v2__PR4__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "app/models/topic_embed.rb",
+            "line": 13,
+            "body": "\ud83d\udd12 **issue (security, high):** `url` is interpolated unescaped into a single-quoted `href` and stored in a `raw_html` post. `embed_url` comes from the request and only its host is checked, so a URL on the allowed host with a `'` in its query string can break out of the attribute and inject an event handler, giving stored XSS on the forum. HTML-escape the URL in both the attribute and the link text.",
+            "created_at": "2026-12-31T08:11:26Z"
+          },
+          {
+            "path": "app/models/topic_embed.rb",
+            "line": 22,
+            "body": "\ud83d\udd12 **issue (security, high):** Imported content is saved with `cook_method: raw_html`, so `Post#cook` returns it without sanitising. Feed items are also passed through `CGI.unescapeHTML`, and the Readability whitelist in `import_remote` allows `href` without a visible scheme check. A script, event handler or `javascript:` link in a feed or fetched page can therefore run on the forum's origin for every reader; sanitise the contents before storing them.",
+            "created_at": "2026-12-31T08:11:26Z"
+          },
+          {
+            "path": "app/views/embed/best.html.erb",
+            "line": 6,
+            "body": "**issue:** `end if` turns the closing `end` into a trailing `if` modifier with no condition of its own. Depending on how the template compiles, this is either a syntax error or it takes the next output statement as the condition, so the header button renders out of order or only by accident. Use a plain `<%- end %>`.",
+            "created_at": "2026-12-31T08:11:26Z"
+          },
+          {
+            "path": "app/jobs/scheduled/poll_feed.rb",
+            "line": 35,
+            "body": "**issue:** If a feed item has no content element (for example an RSS feed with only `description`), `i.content` is nil and `.scrub` raises `NoMethodError`. That aborts the poll, so later items are never imported. It also breaks `TopicRetriever`, which runs this job before its HTTP fallback; fall back to the description or skip the item.",
+            "created_at": "2026-12-31T08:11:26Z"
+          },
+          {
+            "path": "app/models/topic_embed.rb",
+            "line": 65,
+            "body": "**issue:** Protocol-relative URLs also match `start_with?('/')`, so `//cdn.example.com/page` is rewritten to `http://host/cdn.example.com/page`, which is a broken link. The `img` branch at line 71 breaks CDN images the same way. Handle `//` separately by prepending only the scheme.",
+            "created_at": "2026-12-31T08:11:26Z"
+          },
+          {
+            "path": "app/assets/javascripts/embed.js",
+            "line": 17,
+            "body": "\ud83d\udd12 **issue (security, low):** `discourseUrl.indexOf(e.origin)` is a substring test, not an origin check. A window at `http://forum.example.co` passes when `discourseUrl` is `http://forum.example.com/`, and can then send resize messages that set the iframe height. Compare `e.origin` for equality with the origin parsed from `discourseUrl`.",
+            "created_at": "2026-12-31T08:11:26Z"
+          },
+          {
+            "path": "spec/jobs/poll_feed_spec.rb",
+            "line": 19,
+            "body": "**suggestion:** `feed_polling_enabled` defaults to false, so `poll_feed` is never called here whatever `feed_polling_url` is, and the test passes even if the URL guard is removed. The `embed_by_username` example at line 25 has the same flaw. Stub `feed_polling_enabled?` to true and give the other settings valid values in both.",
+            "created_at": "2026-12-31T08:11:27Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `4f8aed2` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:57:38Z"
+          }
+        ]
       }
     ]
   },
@@ -68837,6 +70021,43 @@
             "created_at": "2026-12-15T22:23:46Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "discourse__discourse-graphite__revix-v2__PR1__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/discourse__discourse-graphite__revix-v2__PR1__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "app/models/optimized_image.rb",
+            "line": 149,
+            "body": "**issue:** Ruby has no method overloading, so this second `self.downsize` replaces the `max_width, max_height` version defined just above, which becomes dead code. Any caller still passing width and height separately now breaks: with four arguments the height is taken as `opts` and `opts[:allow_animation]` fails, and with five arguments it raises `ArgumentError`. Keep a single definition and update the callers, or give the new one a different name.",
+            "created_at": "2026-12-31T08:06:51Z"
+          },
+          {
+            "path": "app/assets/javascripts/discourse/lib/utilities.js",
+            "line": 182,
+            "body": "**issue:** The hard-coded 10 MB limit applies to every upload type, although only images are downsized on the server. An attachment above `max_attachment_size_kb` but under 10 MB now passes this check and is uploaded in full before the server can reject it, while a site that configured a limit above 10 MB has valid files blocked in the browser. Keep reading `max_<type>_size_kb` for non-image types and don't cap below the configured setting.",
+            "created_at": "2026-12-31T08:06:51Z"
+          },
+          {
+            "path": "app/controllers/uploads_controller.rb",
+            "line": 67,
+            "body": "**issue:** The result of `OptimizedImage.downsize` is ignored, although `convert_with` returns false when the conversion fails. For a corrupt or unsupported image over the limit, the file never shrinks, so the request synchronously runs the same failing `convert` five times and then carries on with the oversized file. Break out of the loop as soon as `downsize` returns false.",
+            "created_at": "2026-12-31T08:06:52Z"
+          },
+          {
+            "path": "app/controllers/uploads_controller.rb",
+            "line": 67,
+            "body": "\ud83d\udd12 **issue (security, medium):** Shell command injection is reachable through `type`: `app/controllers/uploads_controller.rb:6` accepts it without an allow-list, line 55 embeds it in the Tempfile prefix, and `lib/file_helper.rb:14` uses that prefix for the downloaded file. For an API URL upload larger than `max_image_size_kb`, the new loop at `app/controllers/uploads_controller.rb:67` passes the resulting path to `OptimizedImage.downsize`; `app/models/optimized_image.rb:129` inserts that path unquoted and line 161 executes the joined command with backticks, allowing `$(...)` or backticks in `type` to be evaluated by the shell. Validate `type` against known upload types and invoke the conversion with an argv array instead of a shell command string.",
+            "created_at": "2026-12-31T08:06:52Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `ffbaf8c` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:57:28Z"
+          }
+        ]
       }
     ]
   },
@@ -70679,6 +71900,31 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `6669a2d` now. The findings will appear on this pull request when the review finishes.",
             "created_at": "2026-12-15T22:23:33Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "discourse__discourse-graphite__revix-v2__PR2__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/discourse__discourse-graphite__revix-v2__PR2__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "app/controllers/topics_controller.rb",
+            "line": 105,
+            "body": "**issue:** `TopicUser.find_by(user_id: current_user.id, topic_id: params[:topic_id])` returns nil when the logged-in user has no topic_users row for this topic. The next line, `tu.notification_level`, then raises NoMethodError and the request ends as a 500. The unsubscribe link is caller-driven (a user clicking an email link), so a missing row should not produce a server error. Every other write path in this codebase goes through `TopicUser.change`, which creates the row when it is absent (app/models/topic_user.rb:77-97, including the `if rows == 0` insert branch). Fix: use `TopicUser.change(current_user.id, topic_id, notification_level: ...)` with the level computed from the existing row, or guard against nil before reading `notification_level`.",
+            "created_at": "2026-12-31T08:06:58Z"
+          },
+          {
+            "path": "app/controllers/topics_controller.rb",
+            "line": 113,
+            "body": "\ud83d\udd12 **issue (security, medium):** This action saves a new notification level on a plain GET, so an email link scanner with a session, a browser prefetch or an `<img>` on another site can change a logged-in user's topic settings without their intent. It is also not idempotent: the first load drops a tracked topic to regular, and a refresh or second click mutes it. Make the change through a non-GET request from a confirmation page, or at least make repeat visits harmless.",
+            "created_at": "2026-12-31T08:06:58Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `6669a2d` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:57:31Z"
           }
         ]
       }
@@ -72649,6 +73895,49 @@
             "created_at": "2026-12-15T22:15:07Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "cal_dot_com__cal.com__revix-v2__PR22532__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/cal_dot_com__cal.com__revix-v2__PR22532__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "packages/app-store/googlecalendar/lib/CalendarService.ts",
+            "line": 1024,
+            "body": "**issue:** `updateManyByCredentialId(this.credential.id, {})` passes an empty `data` object. Prisma only fills `@updatedAt` when there is at least one field to write, so this call is likely a no-op and `SelectedCalendar.updatedAt` will not change as the comment claims. Set it explicitly, e.g. `{ updatedAt: new Date() }`, or drop the call, since the cache status UI reads `CalendarCache.updatedAt` instead.",
+            "created_at": "2026-12-31T08:01:51Z"
+          },
+          {
+            "path": "packages/features/apps/components/CredentialActionsDropdown.tsx",
+            "line": 89,
+            "body": "**suggestion:** The cache timestamp is always formatted with `en-US`, while the surrounding text is translated. Users in other locales see a US-style date such as 7/8/25, which can be misread as 7 August. Use the language from `useLocale()` (`i18n.language`) for `Intl.DateTimeFormat`.",
+            "created_at": "2026-12-31T08:01:51Z"
+          },
+          {
+            "path": "scripts/test-gcal-webhooks.sh",
+            "line": 68,
+            "body": "**issue:** `sed -i ''` is BSD/macOS syntax. With GNU sed on Linux, the empty string is taken as the script and the substitution expression as a filename, so an existing `GOOGLE_WEBHOOK_URL` is not updated. The script has no error check, so it still prints the success message; use a portable form such as `sed -i.bak ... && rm \"$ENV_FILE.bak\"`.",
+            "created_at": "2026-12-31T08:01:51Z"
+          },
+          {
+            "path": "packages/trpc/server/routers/viewer/calendars/_router.tsx",
+            "line": 29,
+            "body": "**suggestion:** `credentialId: z.number()` accepts values that the Int column cannot hold, such as 1.5, -1, Infinity or 2147483648. The handler (deleteCache.handler.ts:17-19) passes them straight to prisma.credential.findFirst, so Prisma rejects the query with a validation or out-of-range error. Because the handler has no try/catch, the client gets a 500 instead of a 4xx. Fix: use `z.number().int().positive()` (or `z.number().int().min(1).max(2147483647)`) so bad values are rejected at the input boundary with a validation error. The UI only sends real ids, so this is reachable only by a direct tRPC call, which is why it is low impact.",
+            "created_at": "2026-12-31T08:01:51Z"
+          },
+          {
+            "path": "packages/trpc/server/routers/viewer/calendars/deleteCache.handler.ts",
+            "line": 25,
+            "body": "**suggestion:** The handler throws a plain `Error` when the credential is missing or belongs to another user. tRPC turns a non-TRPCError into an INTERNAL_SERVER_ERROR (500), so a caller-caused failure (wrong or foreign credentialId) is reported as a server fault and the client's onError only gets a generic failure. Sibling handlers in this folder report caller failures with `TRPCError` and a code (setDestinationCalendar.handler.ts uses BAD_REQUEST and UNAUTHORIZED). Throw `new TRPCError({ code: \"NOT_FOUND\", message: \"Credential not found or access denied\" })` (or FORBIDDEN) and import TRPCError from \"@trpc/server\".",
+            "created_at": "2026-12-31T08:01:51Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `5fd11f9` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:57:11Z"
+          }
+        ]
       }
     ]
   },
@@ -74452,6 +75741,61 @@
             "created_at": "2026-12-15T22:17:18Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "cal_dot_com__cal.com__revix-v2__PR8330__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/cal_dot_com__cal.com__revix-v2__PR8330__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "packages/trpc/server/routers/viewer/slots.ts",
+            "line": 134,
+            "body": "**issue:** When a slot falls inside a same-day date override, this returns `true` before the `busy.every(...)` check runs. Existing bookings and calendar events on override days are therefore ignored, and those slots are offered for double booking. The override should only skip the working-hours check and then fall through to the busy check.",
+            "created_at": "2026-12-31T08:05:01Z"
+          },
+          {
+            "path": "packages/trpc/server/routers/viewer/slots.ts",
+            "line": 139,
+            "body": "**issue:** `workingHours.find` rejects the slot if it is outside any one of the day's working-hour ranges, rather than outside all of them. With split hours such as 09:00-12:00 and 13:00-17:00, a 10:00 slot fails the second range and a 14:00 slot fails the first, so the whole day shows no availability. Reject only when no range for that day contains the slot.",
+            "created_at": "2026-12-31T08:05:01Z"
+          },
+          {
+            "path": "packages/trpc/server/routers/viewer/slots.ts",
+            "line": 106,
+            "body": "**issue:** `dateOverrides.find` returns `false` for the slot as soon as it is outside any single override on that date. If a user sets two override ranges on one day (e.g. 09:00-11:00 and 14:00-16:00), every slot is outside at least one of them, so the day has no availability. The slot should be accepted if it fits any of that day's overrides.",
+            "created_at": "2026-12-31T08:05:01Z"
+          },
+          {
+            "path": "packages/trpc/server/routers/viewer/slots.ts",
+            "line": 114,
+            "body": "**issue:** This compares two newly created Dayjs objects with `===`, which is always false, so the branch for a zero-length (\"unavailable all day\") override never runs. A slot that starts at or spans that instant passes the later checks and is reported as available. Use `.isSame()` or compare `.valueOf()`.",
+            "created_at": "2026-12-31T08:05:01Z"
+          },
+          {
+            "path": "packages/trpc/server/routers/viewer/slots.ts",
+            "line": 142,
+            "body": "**issue:** `end` is computed from `slotStartTime`, so it always equals `start` and the slot's real end is never checked against `workingHour.endTime`. A 30-minute slot at 10:45 passes for working hours ending at 11:00 even though it runs to 11:15. Derive it from `slotEndTime`, handling slots that cross midnight.",
+            "created_at": "2026-12-31T08:05:01Z"
+          },
+          {
+            "path": "packages/trpc/server/routers/viewer/slots.ts",
+            "line": 123,
+            "body": "**issue:** The upper bound of the override only checks whether the slot starts after the override's end. A slot that starts exactly at the end, or starts before it and runs past it, is treated as within the override. Check that `slotEndTime` is not after the override end instead.",
+            "created_at": "2026-12-31T08:05:01Z"
+          },
+          {
+            "path": "packages/lib/slots.ts",
+            "line": 222,
+            "body": "**issue:** After the invitee offset is added, only the hour and minute are kept, so any day change is lost. A 09:00-17:00 override viewed by an invitee 10 hours ahead becomes startTime 19:00 and endTime 03:00, an inverted range that yields no valid slots. Ranges that cross midnight need to be split or carried across days.",
+            "created_at": "2026-12-31T08:05:01Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `ee38fd2` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:57:21Z"
+          }
+        ]
       }
     ]
   },
@@ -75895,6 +77239,31 @@
             "created_at": "2026-12-15T22:15:39Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "cal_dot_com__cal.com__revix-v2__PR14943__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/cal_dot_com__cal.com__revix-v2__PR14943__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "packages/features/ee/workflows/api/scheduleSMSReminders.ts",
+            "line": 39,
+            "body": "**issue:** The `retryCount > 1` branch of this `OR` has no `method` filter, although this is the SMS cron and the other branch is limited to `WorkflowMethods.SMS`. Any email or WhatsApp reminder whose `retryCount` goes above 1 would be deleted by this job, without the cleanup its own handler may need. Add `method: WorkflowMethods.SMS` to this branch.",
+            "created_at": "2026-12-31T07:58:58Z"
+          },
+          {
+            "path": "packages/features/ee/workflows/api/scheduleSMSReminders.ts",
+            "line": 190,
+            "body": "**issue:** This `update` runs inside the `catch` with nothing guarding it. If it throws (the reminder was deleted by a cancellation or a concurrent run, or the original error was a database failure), the exception escapes the loop, the remaining reminders in the batch are not scheduled, and the original error is never logged because `console.log` comes after it. Log first, and wrap the update in its own try/catch or use `updateMany`.",
+            "created_at": "2026-12-31T07:58:58Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `c790227` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:57:05Z"
+          }
+        ]
       }
     ]
   },
@@ -77238,6 +78607,19 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `da09bc0` now. The findings will appear on this pull request when the review finishes.",
             "created_at": "2026-12-15T22:17:37Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "cal_dot_com__cal.com__revix-v2__PR22345__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/cal_dot_com__cal.com__revix-v2__PR22345__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `da09bc0` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:57:08Z"
           }
         ]
       }
@@ -80062,6 +81444,73 @@
             "created_at": "2026-12-15T22:16:01Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "cal_dot_com__cal.com__revix-v2__PR11059__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/cal_dot_com__cal.com__revix-v2__PR11059__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "packages/app-store/salesforce/lib/CalendarService.ts",
+            "line": 86,
+            "body": "**issue:** `statusText` is not a reliable success signal: it is empty over HTTP/2 and can vary by server or proxy. A successful 200 refresh with an empty reason phrase would throw an `HttpError` and break the Salesforce integration. Check `response.ok` instead.",
+            "created_at": "2026-12-31T08:01:39Z"
+          },
+          {
+            "path": "packages/app-store/googlecalendar/lib/CalendarService.ts",
+            "line": 97,
+            "body": "**issue:** `parseRefreshTokenResponse` returns the whole `safeParse` result (`{ success, data }`), whereas the previous `googleCredentialSchema.parse` returned the credentials themselves. `key` is therefore saved to the database as `{ success: true, data: {...} }`, even with credential sync disabled. After the first Google token refresh, the stored credential no longer matches `googleCredentialSchema` and the calendar connection breaks; store `.data` instead.",
+            "created_at": "2026-12-31T08:01:39Z"
+          },
+          {
+            "path": "packages/app-store/_utils/oauth/parseRefreshTokenResponse.ts",
+            "line": 8,
+            "body": "**issue:** The computed keys come from `schema.toString()`, which returns the same \"[object Object]\" for every zod schema. Both entries therefore share one key, and the second (z.unknown().optional()) overwrites the number check. The intended rule that the expiry property must be a number is not enforced, so an input such as `expires_in: \"soon\"` (a string) is accepted in the minimum schema path. Replace it with an explicit validator, such as z.object({ access_token: z.string() }).passthrough() plus a refine on the numeric field.",
+            "created_at": "2026-12-31T08:01:39Z"
+          },
+          {
+            "path": "packages/app-store/_utils/oauth/parseRefreshTokenResponse.ts",
+            "line": 26,
+            "body": "**issue:** The placeholder can be persisted as a real token. When credential syncing is active, refreshOAuthTokens fetches CALCOM_CREDENTIAL_SYNC_ENDPOINT and its own comment states the response \"should only contain the access token and expiry date\" (packages/app-store/_utils/oauth/refreshOAuthTokens.ts:7); parseRefreshTokenResponse then validates against minimumTokenResponseSchema, which does not require refresh_token, so the fallback at packages/app-store/_utils/oauth/parseRefreshTokenResponse.ts:25-26 sets refresh_token to the literal string \"refresh_token\". Callers do persist the parser's refresh_token: packages/app-store/office365calendar/lib/CalendarService.ts:263-272 spreads tokenResponse.data into o365AuthCredentials and saves it via prisma.credential.update, and packages/app-store/zoomvideo/lib/VideoApiAdapter.ts:119-124 assigns key.refresh_token = newTokens.refresh_token and stores the key (googlecalendar/lib/CalendarService.ts:97-101 also writes the parser result back to the credential). The stored literal \"refresh_token\" is later sent as the refresh_token on subsequent refreshes, corrupting the credential. Only salesforce avoids this by overriding the parsed value with the existing credentialKey.refresh_token (salesforce/lib/CalendarService.ts:98). The fallback should preserve the existing credential's refresh_token (or callers should keep their old token) rather than inventing the placeholder string.",
+            "created_at": "2026-12-31T08:01:39Z"
+          },
+          {
+            "path": "packages/app-store/_utils/oauth/refreshOAuthTokens.ts",
+            "line": 15,
+            "body": "**issue:** The sync branch returns a raw fetch `Response`, but several callers expect the SDK or axios result that `refreshFunction` returns. In sync mode, Google (`token.access_token`), Zoho CRM and Bigin (`tokenInfo.data.error`) read from an undefined `.data` and throw, while HubSpot treats the `Response` as a `HubspotToken` and gets no access token. Parse the sync response and normalise it to the shape each caller expects.",
+            "created_at": "2026-12-31T08:01:39Z"
+          },
+          {
+            "path": "packages/app-store/zoho-bigin/lib/CalendarService.ts",
+            "line": 93,
+            "body": "**issue:** The third argument of `refreshOAuthTokens` is `userId`, but `credentialId` is passed here. In sync mode the endpoint receives a credential id as `calcomUserId`, so it finds no user or returns another user's token. Pass the credential's `userId` instead.",
+            "created_at": "2026-12-31T08:01:39Z"
+          },
+          {
+            "path": "apps/web/pages/api/webhook/app-credential.ts",
+            "line": 50,
+            "body": "**issue:** `appStoreMetadata` appears to be keyed by app directory name, not slug, and the `as keyof typeof` cast hides the mismatch. For apps where the two differ, such as `google-calendar` (directory `googlecalendar`) or `msteams` (directory `office365video`), the lookup is undefined and the webhook returns 404 for a valid slug. Select `dirName` from the app record and index with that.",
+            "created_at": "2026-12-31T08:01:39Z"
+          },
+          {
+            "path": "packages/app-store/salesforce/lib/CalendarService.ts",
+            "line": 75,
+            "body": "**issue:** This refresh calls Salesforce directly instead of going through `refreshOAuthTokens`, so the configured sync endpoint is never used for Salesforce. It also runs every time a connection is created, even when the stored token is still valid. That adds a network call and a credential write each time, and any token endpoint failure blocks the connection.",
+            "created_at": "2026-12-31T08:01:39Z"
+          },
+          {
+            "path": "apps/web/pages/api/webhook/app-credential.ts",
+            "line": 31,
+            "body": "**suggestion:** `.parse()` throws a ZodError on invalid input, so a body such as `userId: 1.5`, `userId: \"12\"`, or a missing `keys` field results in an unhandled 500 instead of a 4xx validation error. Use `safeParse` and return 400/422 on failure, as the sibling apps/web/pages/api/auth/setup.ts:30-32 does.",
+            "created_at": "2026-12-31T08:01:39Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `9fde0e9` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:56:58Z"
+          }
+        ]
       }
     ]
   },
@@ -82029,6 +83478,31 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `6048e2a` now. The findings will appear on this pull request when the review finishes.",
             "created_at": "2026-12-15T22:17:26Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "cal_dot_com__cal.com__revix-v2__PR7232__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/cal_dot_com__cal.com__revix-v2__PR7232__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "packages/features/ee/workflows/api/scheduleEmailReminders.ts",
+            "line": 57,
+            "body": "**issue:** The `try` wraps the whole loop, so one rejected SendGrid cancel (e.g. a batch that was already sent, which `scheduledDate <= now + 1h` still selects) skips every remaining reminder. The collected Prisma deletes are only awaited after the loop, so rows already cancelled in this run are not deleted either. The failing row is picked up again on each run and can keep blocking the others, so their emails still go out; handle errors and delete the row per reminder.",
+            "created_at": "2026-12-31T08:03:43Z"
+          },
+          {
+            "path": "packages/features/ee/workflows/lib/reminders/emailReminderManager.ts",
+            "line": 213,
+            "body": "**issue:** The `immediateDelete` branch cancels the SendGrid batch and returns without deleting the `workflowReminder` row or marking it `cancelled`. After a reschedule through `handleNewBooking`, the old booking's reminder stays in the database as `scheduled: true` with a dead `referenceId`, and the cron never cleans it up because it only selects `cancelled: true`. Delete the row after the cancel request succeeds.",
+            "created_at": "2026-12-31T08:03:43Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `6048e2a` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:57:14Z"
           }
         ]
       }
@@ -84424,6 +85898,67 @@
             "created_at": "2026-12-15T22:15:29Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "cal_dot_com__cal.com__revix-v2__PR14740__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/cal_dot_com__cal.com__revix-v2__PR14740__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "packages/trpc/server/routers/viewer/bookings/addGuests.handler.ts",
+            "line": 47,
+            "body": "**issue:** `isTeamAdmin(...) && isTeamOwner(...)` requires the caller to satisfy both checks, so only team owners pass. A team admin who is not an owner, the organizer or an attendee gets FORBIDDEN, although the variable is named `isTeamAdminOrOwner`. Use `||`.",
+            "created_at": "2026-12-31T08:01:54Z"
+          },
+          {
+            "path": "packages/trpc/server/routers/viewer/bookings/addGuests.handler.ts",
+            "line": 158,
+            "body": "**issue:** The EventManager is built from the caller (`ctx.user`) and the caller's credentials, but the booking's calendar event belongs to the organizer. When a team owner or an attendee adds guests, the organizer's calendar credentials are missing, so the calendar update fails or is skipped and the new guests never reach the event. Use `booking.user` and its credentials instead.",
+            "created_at": "2026-12-31T08:01:54Z"
+          },
+          {
+            "path": "packages/trpc/server/routers/viewer/bookings/addGuests.handler.ts",
+            "line": 77,
+            "body": "**issue:** `blacklistedGuestEmails` is lowercased but `guest` is compared as typed. A blacklisted address submitted as `Spam@x.com` therefore passes the filter, is added to the booking and is emailed. Lowercase `guest` before the `includes` check.",
+            "created_at": "2026-12-31T08:01:54Z"
+          },
+          {
+            "path": "packages/trpc/server/routers/viewer/bookings/addGuests.handler.ts",
+            "line": 168,
+            "body": "\ud83d\udd12 **issue (security, low):** The blacklist is applied only when attendees are stored (uniqueGuests). The notification email is sent to the raw guests list, so blacklisted addresses and addresses that are already attendees still receive the invitation. This bypasses BLACKLISTED_GUEST_EMAILS, and any attendee can use it to send mail to blocked addresses. Fix: pass uniqueGuests (the emails actually added) to sendAddGuestsEmails.",
+            "created_at": "2026-12-31T08:01:54Z"
+          },
+          {
+            "path": "packages/trpc/server/routers/viewer/bookings/addGuests.handler.ts",
+            "line": 74,
+            "body": "**suggestion:** `uniqueGuests` only filters against existing attendees, case-sensitively, and never removes duplicates within the request. A direct API call with `['a@x.com','a@x.com']`, or a dialog entry differing only in case, creates duplicate attendee rows and sends duplicate emails. Normalize case and dedupe on the server.",
+            "created_at": "2026-12-31T08:01:54Z"
+          },
+          {
+            "path": "apps/web/components/dialog/AddGuestsDialog.tsx",
+            "line": 56,
+            "body": "**suggestion:** `isInvalidEmail` is set to true here and only reset by the Cancel button. After a failed validation, the error stays visible while the user corrects the emails, during a valid submit, and when the dialog is reopened after success or after closing with Escape. Clear it when the value changes or validation succeeds, and on close.",
+            "created_at": "2026-12-31T08:01:54Z"
+          },
+          {
+            "path": "packages/trpc/server/routers/viewer/bookings/addGuests.schema.ts",
+            "line": 5,
+            "body": "**issue:** The server schema accepts duplicate guest emails in one request, and the handler never removes them. For example, guests [\"a@x.com\", \"a@x.com\"] passes z.array(z.string().email()) at schema line 5. The handler filter at lines 74-78 only compares against existing attendees, so both entries reach createMany at line 102, and the booking gets two attendee rows for the same address. Case variants such as \"A@x.com\" and \"a@x.com\" also pass, because the comparison at line 76 is case-sensitive. The client refine in AddGuestsDialog.tsx stops this only in the UI, not for direct tRPC calls. Fix: add a uniqueness refine on the server schema (compare lowercased emails), or dedupe with a Set of normalized emails in the handler before the filter.",
+            "created_at": "2026-12-31T08:01:54Z"
+          },
+          {
+            "path": "packages/trpc/server/routers/viewer/bookings/addGuests.handler.ts",
+            "line": 52,
+            "body": "\ud83d\udd12 **issue (security, medium):** Any attendee of a booking, not only its organizer, can invite arbitrary email addresses. The handler then sends them the full event, including the video-call meeting password, location and description. Siblings do not allow this: bookingsProcedure in util.ts restricts access to the organizer or a collective member, and editLocation uses that context. Fix: use the same bookingsProcedure, or drop the isAttendee branch, so that only the organizer or an authorised team member can add guests and receive the meeting details.",
+            "created_at": "2026-12-31T08:01:54Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `92f44dc` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:57:02Z"
+          }
+        ]
       }
     ]
   },
@@ -86509,6 +88044,37 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `54486a0` now. The findings will appear on this pull request when the review finishes.",
             "created_at": "2026-12-15T22:17:56Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "cal_dot_com__cal.com__revix-v2__PR10600__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/cal_dot_com__cal.com__revix-v2__PR10600__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "packages/features/auth/lib/next-auth-options.ts",
+            "line": 148,
+            "body": "\ud83d\udd12 **issue (security, low):** Backup codes are meant to be single-use, but the consumption is not atomic. The codes are read and decrypted (line 140), the code is checked and nulled in memory (lines 144-148), and the list is written back in a separate update (line 149). Two concurrent login requests that both pass the rate limit and password check can read the same unconsumed list, and both succeed with the same backup code. Someone who knows the password and has one leaked backup code can reuse it. Fix by making the read and update conditional (for example, an optimistic compare-and-set on the stored backupCodes value inside a transaction) and rejecting the login if the update touches no row.",
+            "created_at": "2026-12-31T08:00:48Z"
+          },
+          {
+            "path": "apps/web/components/settings/EnableTwoFactorModal.tsx",
+            "line": 167,
+            "body": "**issue:** 2FA is already enabled on the server when the `DisplayBackupCodes` step appears, but `onEnable()` now runs only from the Close button. Dismissing the dialog with Escape or an outside click goes straight to `onOpenChange`, so the parent is never told 2FA is on and the settings switch can stay stale. `resetState()` is skipped too, so the modal keeps its old step; route dismissal on this step through the same logic as the Close button.",
+            "created_at": "2026-12-31T08:00:48Z"
+          },
+          {
+            "path": "packages/features/auth/lib/next-auth-options.ts",
+            "line": 144,
+            "body": "**suggestion:** The backup code is normalized only by removing dashes (`replaceAll(\"-\", \"\")`); it is not trimmed or lowercased before the lookup. Codes are generated as lowercase hex (setup.ts line 61, `crypto.randomBytes(5).toString(\"hex\")`), so a valid code typed in uppercase (e.g. \"A1B2C-D3E4F\", from caps lock or mobile auto-capitalization) or with surrounding whitespace (\" a1b2c-d3e4f \") never matches and the login fails with IncorrectBackupCode. Normalize the input with `.trim().toLowerCase()` before `replaceAll(\"-\", \"\")`, and apply the same change in apps/web/pages/api/auth/two-factor/totp/disable.ts line 61.",
+            "created_at": "2026-12-31T08:00:48Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `54486a0` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:56:52Z"
           }
         ]
       }
@@ -89227,6 +90793,85 @@
             "created_at": "2026-12-15T22:17:45Z"
           }
         ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "cal_dot_com__cal.com__revix-v2__PR10967__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/cal_dot_com__cal.com__revix-v2__PR10967__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "packages/core/EventManager.ts",
+            "line": 119,
+            "body": "**issue:** mainHostDestinationCalendar is destructured from evt.destinationCalendar ?? [], so it is undefined when the array is empty or null. The unguarded .integration access throws a TypeError whenever the location is MeetLocationType and there is no destination calendar. The old code used evt.destinationCalendar?.integration, which was safe. Use mainHostDestinationCalendar?.integration.",
+            "created_at": "2026-12-31T08:01:10Z"
+          },
+          {
+            "path": "packages/core/EventManager.ts",
+            "line": 170,
+            "body": "**issue:** For non-calendar results (e.g. Zoom or other video apps), `credentialId` is now always saved as undefined, whereas the old code stored `result.credentialId`. The booking reference loses its link to the credential that created the meeting, so later updates or deletes cannot look it up by id. Use `result.credentialId` for both cases.",
+            "created_at": "2026-12-31T08:01:10Z"
+          },
+          {
+            "path": "packages/app-store/googlecalendar/lib/CalendarService.ts",
+            "line": 256,
+            "body": "**issue:** This branch only runs when `externalCalendarId` is falsy, yet it searches for a calendar whose `externalId` equals that falsy value, so it always yields undefined. Updating a booking whose reference has no `externalCalendarId` therefore sends no calendar id, where the old code used the destination calendar. Fall back to the main host's `externalId` or match by credential.",
+            "created_at": "2026-12-31T08:01:10Z"
+          },
+          {
+            "path": "packages/app-store/googlecalendar/lib/CalendarService.ts",
+            "line": 317,
+            "body": "**issue:** This has the same impossible lookup as `updateEvent`: with no `externalCalendarId`, the `find` compares against that missing value and never matches. Deleting an event whose reference lacks the id no longer targets the destination calendar, so an event on a non-primary calendar is left behind. Fall back to the main host's destination calendar.",
+            "created_at": "2026-12-31T08:01:10Z"
+          },
+          {
+            "path": "packages/app-store/googlecalendar/lib/CalendarService.ts",
+            "line": 148,
+            "body": "**issue:** Destination calendars with a null `credentialId` never match this `find`, although `createAllCalendarEvents` still supports them through its integration-type fallback. In that case the event is silently created on `primary` instead of the calendar the user selected, which the old code honoured. Fall back to the matching destination's `externalId` before using `primary`.",
+            "created_at": "2026-12-31T08:01:10Z"
+          },
+          {
+            "path": "packages/trpc/server/routers/viewer/organizations/create.handler.ts",
+            "line": 151,
+            "body": "**issue:** The negation was dropped, so `slug` is now set when team billing is enabled and omitted when it is disabled. With billing enabled, the organization claims its slug immediately instead of only recording `requestedSlug`. Self-hosted instances without billing get an organization with no slug at all; restore `!IS_TEAM_BILLING_ENABLED`.",
+            "created_at": "2026-12-31T08:01:10Z"
+          },
+          {
+            "path": "packages/app-store/office365calendar/lib/CalendarService.ts",
+            "line": 73,
+            "body": "**issue:** `createAllCalendarEvents` calls `createEvent` once per host with that host's credential, but this always takes the first destination calendar. For a collective event, a second host on Office 365 posts to the main host's calendar id with their own token, so the request fails and they get no event. Select the destination by the `credentialId` now passed to `createEvent`; the Lark service has the same problem.",
+            "created_at": "2026-12-31T08:01:10Z"
+          },
+          {
+            "path": "packages/lib/CalendarService.ts",
+            "line": 162,
+            "body": "**issue:** For collective events this runs with each host's credential but filters that host's calendars by the main host's `externalId`. A second host using CalDAV or Apple Calendar matches no calendar, so no event is created and no error is raised. Pick the destination calendar that matches the current credential.",
+            "created_at": "2026-12-31T08:01:10Z"
+          },
+          {
+            "path": "packages/features/bookings/lib/handleNewBooking.ts",
+            "line": 1078,
+            "body": "**issue:** If neither the event type nor the organizer has a destination calendar, `evt.destinationCalendar` is null and this optional-chained `push` does nothing. Other hosts' destination calendars in a collective event are silently dropped, so they get no calendar event. Initialise the field to `[]` or assign a new combined array.",
+            "created_at": "2026-12-31T08:01:10Z"
+          },
+          {
+            "path": "packages/features/bookings/lib/handleCancelBooking.ts",
+            "line": 449,
+            "body": "**issue:** The recurring-delete block now runs inside the loop over calendar references, but it does not depend on the current `reference`. Cancelling all remaining bookings of a recurring collective event with several references repeats the same deletes for every booking, and the repeats can fail because the events are already gone. Run this block once, outside the loop.",
+            "created_at": "2026-12-31T08:01:10Z"
+          },
+          {
+            "path": "packages/features/bookings/lib/handleNewBooking.ts",
+            "line": 728,
+            "body": "**issue:** An empty or invalid dynamicUserList is caller input, but it is thrown as a plain Error here. The catch block at line 761 then converts it to HttpError 500 \"Unable to load users\", so a caller-caused failure ends as a 500. This is also a regression: before this change, an empty list ran prisma.user.findMany and returned [], which flowed into the `!users.length && eventType.userId` fallback at line 781. Return an HttpError 400 for this case, or keep the empty-list path as it was.",
+            "created_at": "2026-12-31T08:01:10Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `de62829` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:56:54Z"
+          }
+        ]
       }
     ]
   },
@@ -91020,6 +92665,49 @@
             "line": null,
             "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `820d7fa` now. The findings will appear on this pull request when the review finishes.",
             "created_at": "2026-12-15T22:18:26Z"
+          }
+        ]
+      },
+      {
+        "tool": "revix-v2",
+        "repo_name": "cal_dot_com__cal.com__revix-v2__PR8087__20261230",
+        "pr_url": "https://github.com/code-review-benchmark/cal_dot_com__cal.com__revix-v2__PR8087__20261230/pull/1",
+        "review_comments": [
+          {
+            "path": "packages/features/bookings/lib/handleCancelBooking.ts",
+            "line": 461,
+            "body": "**issue:** `await getCalendar(credential)` inside this `forEach(async ...)` makes each callback yield before it pushes anything to `apiDeletes`. Previously `getCalendar` was synchronous, so the pushes happened before `forEach` returned. When a recurring booking is cancelled, the handler can now await `apiDeletes` while it is still empty, so calendar deletions run untracked and their failures become unhandled rejections; use `for...of` with `await`, as the legacy branch below does.",
+            "created_at": "2026-12-31T08:04:23Z"
+          },
+          {
+            "path": "packages/app-store/index.ts",
+            "line": 3,
+            "body": "**issue:** These `import()` calls run as soon as `appStore` is evaluated, so importing this module still loads every app package even if only one is used. That defeats the on-demand loading the async conversion appears to be for. Store loader functions (`applecalendar: () => import(\"./applecalendar\")`) and call them at the lookup sites.",
+            "created_at": "2026-12-31T08:04:23Z"
+          },
+          {
+            "path": "packages/app-store/vital/lib/reschedule.ts",
+            "line": 125,
+            "body": "**issue:** `forEach` ignores the promises from this async callback, so `Reschedule` continues before the calendar and video deletions finish. Errors from `getCalendar`, which the surrounding `try/catch` used to catch when it was synchronous, now also become unhandled rejections, and external events can remain with no failure handled. Use `await Promise.all(bookingRefsFiltered.map(async ...))`.",
+            "created_at": "2026-12-31T08:04:23Z"
+          },
+          {
+            "path": "packages/app-store/wipemycalother/lib/reschedule.ts",
+            "line": 125,
+            "body": "**issue:** The async `forEach` callback is never awaited, so a failure in `getCalendar`, `deleteEvent` or `deleteMeeting` bypasses the surrounding `try/catch` and becomes an unhandled rejection. `Reschedule` also carries on before the external events are deleted. Use `await Promise.all(bookingRefsFiltered.map(async ...))`.",
+            "created_at": "2026-12-31T08:04:23Z"
+          },
+          {
+            "path": "packages/trpc/server/routers/viewer/bookings.tsx",
+            "line": 553,
+            "body": "**issue:** `forEach` does not wait for this async callback, so the reschedule mutation can finish before `getCalendar` resolves and the calendar or video deletion has even started. Failures become unhandled rejections instead of reaching the caller, and stale external events may remain. Use `await Promise.all(bookingRefsFiltered.map(async ...))`.",
+            "created_at": "2026-12-31T08:04:23Z"
+          },
+          {
+            "path": null,
+            "line": null,
+            "body": "<!-- revix:command-reply -->\n\nOn it \u2014 reviewing `820d7fa` now. The findings will appear on this pull request when the review finishes.",
+            "created_at": "2026-12-31T07:57:18Z"
           }
         ]
       }
